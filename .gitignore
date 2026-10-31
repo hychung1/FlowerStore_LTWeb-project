@@ -1,0 +1,15 @@
+# Tool / editor config folders (local, not part of the project)
+.opencode/
+.claude/
+.cursor/
+.windsurf/
+.continue/
+.gemini/
+.codex/
+.aider*
+.idea/
+.vs/
+.vscode/
+
+# Node (only used by the tool config folders above)
+node_modules/
