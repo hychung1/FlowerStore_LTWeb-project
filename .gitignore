@@ -13,3 +13,7 @@
 
 # Node (only used by the tool config folders above)
 node_modules/
+
+# Build output
+bin/
+obj/
