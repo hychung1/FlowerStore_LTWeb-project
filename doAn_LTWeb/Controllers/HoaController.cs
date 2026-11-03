@@ -11,6 +11,7 @@ namespace doAn_LTWeb.Controllers
     {
         // GET: Hoa
         // hello testing 123
+        // hello2
         private static List<Hoa> GetDanhSachHoa()
         {
             return new List<Hoa>
