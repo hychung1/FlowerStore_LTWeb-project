@@ -10,6 +10,7 @@ namespace doAn_LTWeb.Controllers
     public class HoaController : Controller
     {
         // GET: Hoa
+        // hello testing 123
         private static List<Hoa> GetDanhSachHoa()
         {
             return new List<Hoa>
