@@ -125,7 +125,17 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Models\CapQuyen.cs" />
+    <Compile Include="Models\CT_HoaDon.cs" />
+    <Compile Include="Models\DuLieu.cs" />
     <Compile Include="Models\Hoa.cs" />
+    <Compile Include="Models\HoaDon.cs" />
+    <Compile Include="Models\KhachHang.cs" />
+    <Compile Include="Models\Loai_Hoa.cs" />
+    <Compile Include="Models\NhanVien.cs" />
+    <Compile Include="Models\PhanQuyen.cs" />
+    <Compile Include="Models\ThanhToan.cs" />
+    <Compile Include="Models\Voucher.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -137,6 +147,28 @@
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
+    <Content Include="Images\banner\bg_newsletter.jpg" />
+    <Content Include="Images\banner\hero_main.jpg" />
+    <Content Include="Images\banner\hero_sec.jpg" />
+    <Content Include="Images\banner\promo_valentine.jpg" />
+    <Content Include="Images\hoa\hoa1.jpg" />
+    <Content Include="Images\hoa\hoa10.jpg" />
+    <Content Include="Images\hoa\hoa11.jpg" />
+    <Content Include="Images\hoa\hoa12.jpg" />
+    <Content Include="Images\hoa\hoa13.jpg" />
+    <Content Include="Images\hoa\hoa15.jpg" />
+    <Content Include="Images\hoa\hoa16.jpg" />
+    <Content Include="Images\hoa\hoa17.jpg" />
+    <Content Include="Images\hoa\hoa19.jpg" />
+    <Content Include="Images\hoa\hoa2.jpg" />
+    <Content Include="Images\hoa\hoa20.jpg" />
+    <Content Include="Images\hoa\hoa3.jpg" />
+    <Content Include="Images\hoa\hoa4.jpg" />
+    <Content Include="Images\hoa\hoa5.jpg" />
+    <Content Include="Images\hoa\hoa6.jpg" />
+    <Content Include="Images\hoa\hoa7.jpg" />
+    <Content Include="Images\hoa\hoa8.jpg" />
+    <Content Include="Images\hoa\hoa9.jpg" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
     <None Include="Scripts\jquery-3.3.1.intellisense.js" />
@@ -164,7 +196,6 @@
     <Content Include="Views\Home\About.cshtml" />
     <Content Include="Views\Home\Contact.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />
-    <Content Include="Views\Hoa\Index.cshtml" />
     <Content Include="Views\Hoa\Details.cshtml" />
   </ItemGroup>
   <ItemGroup>

@@ -6,7 +6,7 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Hoa")">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
         <li class="breadcrumb-item active" aria-current="page">@Model.TenHoa</li>
     </ol>
 </nav>
@@ -14,13 +14,13 @@
 <div class="card p-4 shadow-sm">
     <div class="row">
         <div class="col-md-5">
-            <img src="https://picsum.photos/500/500?random=@Model.MaHoa" class="img-fluid rounded border" alt="@Model.TenHoa">
+            <img src="@Url.Content("~/Images/hoa/" + Model.HinhAnh)" onerror="this.onerror=null;this.src='@Url.Content("~/Images/banner/hero_sec.jpg")';" class="img-fluid rounded border" alt="@Model.TenHoa">
         </div>
         <div class="col-md-7">
             <h2 class="text-danger fw-bold">@Model.TenHoa</h2>
             <p class="text-muted">Danh mục: <strong>@Model.DanhMuc</strong></p>
             <hr />
-            <h3 class="text-danger fw-bold">@Model.GiaKhuyenMai.ToString("N0") VNĐ</h3>
+            <h3 class="text-danger fw-bold">@Model.GiaBan.ToString("N0") VNĐ</h3>
             <p class="text-muted text-decoration-line-through">Giá gốc: @Model.GiaGoc.ToString("N0") VNĐ</p>
             <div class="alert alert-light border">
                 <h5>Mô tả sản phẩm:</h5>
@@ -28,7 +28,7 @@
             </div>
             <div class="mt-4">
                 <button class="btn btn-danger btn-lg me-2"><i class="fas fa-shopping-cart"></i> Thêm Vào Giỏ Hàng</button>
-                <a href="@Url.Action("Index", "Hoa")" class="btn btn-outline-secondary btn-lg"><i class="fas fa-arrow-left"></i> Quay lại</a>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary btn-lg"><i class="fas fa-arrow-left"></i> Quay lại</a>
             </div>
         </div>
     </div>

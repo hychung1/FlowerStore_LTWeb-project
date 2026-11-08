@@ -18,7 +18,7 @@
             }
 
         .hero-banner {
-            background: url('https://picsum.photos/1200/300?flower') no-repeat center center;
+            background: url('@Url.Content("~/Images/banner/hero_main.jpg")') no-repeat center center;
             background-size: cover;
             height: 250px;
         }
@@ -57,7 +57,7 @@
     <header>
         <div class="bg-light py-2 border-bottom">
             <div class="container d-flex justify-content-between align-items-center">
-                <small class="text-muted"><i class="fas fa-phone"></i> Hotline: 1234 567890 | <i class="fas fa-envelope"></i> contact@nhom4.com</small>
+                <small class="text-muted"><i class="fas fa-phone"></i> Hotline: 1234 567890 | <i class="fas fa-envelope"></i> nhom4@contact.com</small>
                 <div>
                     <a href="#" class="btn btn-sm btn-outline-danger me-2"><i class="fas fa-user"></i> Đăng nhập</a>
                     <a href="#" class="btn btn-sm btn-danger"><i class="fas fa-shopping-cart"></i> Giỏ hàng (0)</a>
@@ -66,20 +66,20 @@
         </div>
         <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
             <div class="container">
-                <a class="navbar-brand fw-bold" href="@Url.Action("Index", "Hoa")">🌸 HOA YÊU THƯƠNG</a>
+                <a class="navbar-brand fw-bold" href="@Url.Action("Index", "Home")">🌸 HOA YÊU THƯƠNG</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Hoa")">Trang Chủ</a></li>
-                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Hoa", new { danhMuc = "Hoa Sinh Nhật" })">Hoa Sinh Nhật</a></li>
-                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Hoa", new { danhMuc = "Hoa Khai Trương" })">Hoa Khai Trương</a></li>
-                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Hoa", new { danhMuc = "Hoa Cưới" })">Hoa Cưới</a></li>
-                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Hoa", new { danhMuc = "Lan Hồ Điệp" })">Lan Hồ Điệp</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home")">Trang Chủ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home", new { danhMuc = "Hoa Sinh Nhật" })">Hoa Sinh Nhật</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home", new { danhMuc = "Hoa Khai Trương" })">Hoa Khai Trương</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home", new { danhMuc = "Hoa Cưới" })">Hoa Cưới</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Home", new { danhMuc = "Lan Hồ Điệp" })">Lan Hồ Điệp</a></li>
                     </ul>
                     <!-- Thanh tìm kiếm sản phẩm cơ bản -->
-                    @using (Html.BeginForm("Index", "Hoa", FormMethod.Get, new { @class = "d-flex" }))
+                    @using (Html.BeginForm("Index", "Home", FormMethod.Get, new { @class = "d-flex" }))
                     {
                         <input class="form-control me-2" type="search" name="searchString" value="@ViewBag.SearchString" placeholder="Nhập tên hoa cần tìm..." aria-label="Search">
                         <button class="btn btn-warning text-dark" type="submit"><i class="fas fa-search"></i></button>
@@ -95,7 +95,7 @@
     <!-- Footer -->
     <footer class="text-center">
         <div class="container">
-            <p class="mb-1">© 2026 Cửa Hàng Bán Hoa Tươi - Đồ Án Lập Trình Web (Tuần 5)</p>
+            <p class="mb-1">© 2026 Cửa Hàng Bán Hoa Tươi - Đồ Án Lập Trình Web</p>
             <small class="text-muted">Mô phỏng giao diện theo phong cách HoaYeuThuong.com</small>
         </div>
     </footer>

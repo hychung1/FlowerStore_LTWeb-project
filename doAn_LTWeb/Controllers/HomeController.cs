@@ -3,14 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using doAn_LTWeb.Models;
 
 namespace doAn_LTWeb.Controllers
 {
     public class HomeController : Controller
     {
-        public ActionResult Index()
+        public ActionResult Index(string searchString, string danhMuc)
         {
-            return View();
+            DuLieu dl = new DuLieu();
+            ViewBag.SearchString = searchString;
+            return View(dl.GetDanhSachHoa(searchString, danhMuc));
         }
 
         public ActionResult About()
