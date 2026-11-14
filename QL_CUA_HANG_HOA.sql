@@ -137,35 +137,37 @@ GO
 INSERT INTO PHANQUYEN (TENQUYEN, MOTA) VALUES 
 (N'Admin', N'Quản trị viên toàn hệ thống'),
 (N'Nhân viên bán hàng', N'Tiếp nhận và xử lý đơn hoa'),
-(N'Quản lý kho', N'Kiểm kê hoa tươi, kho bãi');
+(N'Quản lý kho', N'Kiểm kê hoa tươi, kho bãi'),
+(N'Nhân viên giao hàng', N'Xem đơn đang giao và xác nhận hoàn thành');
 GO
 
 -- 4.2. Nhân viên (5 nhân viên)
+-- Mật khẩu mẫu của mọi tài khoản bên dưới là 123456, được lưu dạng SHA-256.
 INSERT INTO NHANVIEN (HOTEN, CHUCVU, EMAIL, TENDN, MATKHAU, TRANGTHAI) VALUES 
-(N'Nguyễn Quản Trị', N'Admin', 'admin@hoastore.com', 'admin', '123456', 1),
-(N'Trần Thị Bán Hàng', N'Bán hàng', 'banhang1@hoastore.com', 'banhang1', '123456', 1),
-(N'Lê Văn Bán Hàng', N'Bán hàng', 'banhang2@hoastore.com', 'banhang2', '123456', 1),
-(N'Phạm Thủ Kho', N'Thủ kho', 'thukho@hoastore.com', 'thukho', '123456', 1),
-(N'Hoàng Giao Hàng', N'Shipper', 'giaohang@hoastore.com', 'giaohang', '123456', 1);
+(N'Nguyễn Quản Trị', N'Admin', 'admin@hoastore.com', 'admin', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92', 1),
+(N'Trần Thị Bán Hàng', N'Bán hàng', 'banhang1@hoastore.com', 'banhang1', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92', 1),
+(N'Lê Văn Bán Hàng', N'Bán hàng', 'banhang2@hoastore.com', 'banhang2', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92', 1),
+(N'Phạm Thủ Kho', N'Thủ kho', 'thukho@hoastore.com', 'thukho', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92', 1),
+(N'Hoàng Giao Hàng', N'Shipper', 'giaohang@hoastore.com', 'giaohang', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92', 1);
 GO
 
 -- Cấp quyền
 INSERT INTO CAPQUYEN (MANV, MAQUYEN) VALUES 
-(1, 1), (2, 2), (3, 2), (4, 3), (5, 2);
+(1, 1), (2, 2), (3, 2), (4, 3), (5, 4);
 GO
 
 -- 4.3. Khách hàng (10 khách hàng)
 INSERT INTO KHACHHANG (HOTEN, SODT, EMAIL, DIACHI, MATKHAU) VALUES 
-(N'Nguyễn Văn An', '0901111111', 'an.nv@gmail.com', N'12 Lê Lợi, Q.1, TP.HCM', '123456'),
-(N'Trần Thị Bình', '0902222222', 'binh.tt@gmail.com', N'45 Nguyễn Huệ, Q.1, TP.HCM', '123456'),
-(N'Lê Hoàng Cường', '0903333333', 'cuong.lh@gmail.com', N'78 Cách Mạng Tháng 8, Q.3, TP.HCM', '123456'),
-(N'Phạm Thị Dung', '0904444444', 'dung.pt@gmail.com', N'123 Hai Bà Trưng, Q.1, TP.HCM', '123456'),
-(N'Vũ Minh Đức', '0905555555', 'duc.vm@gmail.com', N'90 Điện Biên Phủ, Q.Bình Thạnh, TP.HCM', '123456'),
-(N'Đỗ Thị Hoa', '0906666666', 'hoa.dt@gmail.com', N'15 Lê Văn Sỹ, Q.3, TP.HCM', '123456'),
-(N'Bùi Văn Hùng', '0907777777', 'hung.bv@gmail.com', N'50 Hoàng Văn Thụ, Q.Phú Nhuận, TP.HCM', '123456'),
-(N'Ngô Thanh Lan', '0908888888', 'lan.nt@gmail.com', N'88 Phan Xích Long, Q.Phú Nhuận, TP.HCM', '123456'),
-(N'Dương Trung Kiên', '0909999999', 'kien.dt@gmail.com', N'33 Trường Chinh, Q.Tân Bình, TP.HCM', '123456'),
-(N'Lý Mạc Sầu', '0900000000', 'sieu.pham@gmail.com', N'99 Nguyễn Thị Minh Khai, Q.3, TP.HCM', '123456');
+(N'Nguyễn Văn An', '0901111111', 'an.nv@gmail.com', N'12 Lê Lợi, Q.1, TP.HCM', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
+(N'Trần Thị Bình', '0902222222', 'binh.tt@gmail.com', N'45 Nguyễn Huệ, Q.1, TP.HCM', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
+(N'Lê Hoàng Cường', '0903333333', 'cuong.lh@gmail.com', N'78 Cách Mạng Tháng 8, Q.3, TP.HCM', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
+(N'Phạm Thị Dung', '0904444444', 'dung.pt@gmail.com', N'123 Hai Bà Trưng, Q.1, TP.HCM', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
+(N'Vũ Minh Đức', '0905555555', 'duc.vm@gmail.com', N'90 Điện Biên Phủ, Q.Bình Thạnh, TP.HCM', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
+(N'Đỗ Thị Hoa', '0906666666', 'hoa.dt@gmail.com', N'15 Lê Văn Sỹ, Q.3, TP.HCM', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
+(N'Bùi Văn Hùng', '0907777777', 'hung.bv@gmail.com', N'50 Hoàng Văn Thụ, Q.Phú Nhuận, TP.HCM', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
+(N'Ngô Thanh Lan', '0908888888', 'lan.nt@gmail.com', N'88 Phan Xích Long, Q.Phú Nhuận, TP.HCM', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
+(N'Dương Trung Kiên', '0909999999', 'kien.dt@gmail.com', N'33 Trường Chinh, Q.Tân Bình, TP.HCM', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
+(N'Lý Mạc Sầu', '0900000000', 'sieu.pham@gmail.com', N'99 Nguyễn Thị Minh Khai, Q.3, TP.HCM', '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92');
 GO
 
 -- 4.4. Loại hoa

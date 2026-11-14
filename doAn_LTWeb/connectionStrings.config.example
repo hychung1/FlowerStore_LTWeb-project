@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copy this file to connectionStrings.config and change Data Source
+  to your own SQL Server instance (e.g. PC-FELIX, .\SQLEXPRESS, localhost).
+  connectionStrings.config is ignored by git, so everyone keeps their own.
+-->
+<connectionStrings>
+  <add name="QL_CUA_HANG_HOA"
+       connectionString="Data Source=YOUR_SERVER_NAME;Initial Catalog=QL_CUA_HANG_HOA;Integrated Security=True"
+       providerName="System.Data.SqlClient"/>
+</connectionStrings>
