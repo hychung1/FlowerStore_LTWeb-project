@@ -1,0 +1,3 @@
+﻿<h2>Đăng ký</h2><p class="text-danger">@ViewBag.Error</p>
+@using(Html.BeginForm()){ @Html.AntiForgeryToken() <label>Họ tên</label><input name="hoTen" required class="form-control"/><label>Email</label><input name="email" type="email" required class="form-control"/><label>Số điện thoại</label><input name="soDT" required class="form-control"/><label>Mật khẩu</label><input name="matKhau" type="password" minlength="8" required class="form-control"/><br/><button class="btn btn-primary">Xác nhận</button>}
+<a class="btn btn-outline-danger mt-3" href="@Url.Action("DangNhap","TaiKhoan")"><i class="fas fa-arrow-left"></i> Quay lại đăng nhập</a>

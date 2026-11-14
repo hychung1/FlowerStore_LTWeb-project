@@ -1,4 +1,5 @@
-﻿@model doAn_LTWeb.Models.Hoa
+﻿@using doAn_LTWeb.Controllers
+@model doAn_LTWeb.Models.Hoa
 @{
     ViewBag.Title = Model.TenHoa;
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -27,7 +28,9 @@
                 <p>@Model.MoTa</p>
             </div>
             <div class="mt-4">
-                <button class="btn btn-danger btn-lg me-2"><i class="fas fa-shopping-cart"></i> Thêm Vào Giỏ Hàng</button>
+                @if (Quyen.MuaHang(Session)) {
+                    using(Html.BeginForm("ThemGioHang","GioHang",FormMethod.Post, new { @class="d-inline-block me-2 js-add-cart" })) { @Html.AntiForgeryToken() <input type="hidden" name="id" value="@Model.MaHoa"/><input type="hidden" name="returnUrl" value="@Request.RawUrl"/><button class="btn btn-danger btn-lg" type="submit" disabled="@(Model.SoLuongTon <= 0 ? "disabled" : null)">Thêm vào giỏ</button> }
+                }
                 <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary btn-lg"><i class="fas fa-arrow-left"></i> Quay lại</a>
             </div>
         </div>

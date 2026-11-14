@@ -1,4 +1,5 @@
-﻿@model IEnumerable<doAn_LTWeb.Models.Hoa>
+﻿@using doAn_LTWeb.Controllers
+@model IEnumerable<doAn_LTWeb.Models.Hoa>
 @{
     ViewBag.Title = "Danh Sách Hoa Tươi";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -14,7 +15,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h3 class="text-danger border-bottom border-danger pb-2"><i class="fas fa-store"></i> Danh Sách Sản Phẩm</h3>
-    @if (!string.IsNullOrEmpty(ViewBag.SearchString))
+    @if (!string.IsNullOrEmpty(ViewBag.SearchString as string))
     {
         <span class="badge bg-info text-dark fs-6">Kết quả tìm kiếm cho: "@ViewBag.SearchString"</span>
     }
@@ -45,7 +46,9 @@ else
                     </div>
                     <div class="card-footer bg-white border-top-0 d-flex justify-content-between">
                         <a href="@Url.Action("Details", "Hoa", new { id = item.MaHoa })" class="btn btn-outline-secondary btn-sm"><i class="fas fa-eye"></i> Chi tiết</a>
-                        <button class="btn btn-danger btn-sm"><i class="fas fa-cart-plus"></i> Chọn mua</button>
+                        @if (Quyen.MuaHang(Session)) {
+                            using(Html.BeginForm("ThemGioHang","GioHang",FormMethod.Post, new { @class="m-0 js-add-cart" })) { @Html.AntiForgeryToken() <input type="hidden" name="id" value="@item.MaHoa"/><input type="hidden" name="returnUrl" value="@Request.RawUrl"/><button class="btn btn-danger btn-sm" type="submit" disabled="@(item.SoLuongTon <= 0 ? "disabled" : null)">Thêm vào giỏ</button> }
+                        }
                     </div>
                 </div>
             </div>

@@ -1,0 +1,11 @@
+﻿@model doAn_LTWeb.Models.Hoa
+<h2>@(Model.MaHoa==0?"Thêm hoa":"Sửa hoa")</h2>
+@using(Html.BeginForm("Save","Hoa",FormMethod.Post)){@Html.AntiForgeryToken() @Html.ValidationSummary() @Html.HiddenFor(x=>x.MaHoa)
+<label>Tên hoa</label>@Html.TextBoxFor(x=>x.TenHoa,new{@class="form-control",required="required"})
+<label>Mô tả</label>@Html.TextAreaFor(x=>x.MoTa,new{@class="form-control"})
+<label>Giá gốc</label>@Html.TextBoxFor(x=>x.GiaGoc,new{@class="form-control"})
+<label>Giá bán</label>@Html.TextBoxFor(x=>x.GiaBan,new{@class="form-control"})
+<label>Số lượng tồn</label>@Html.TextBoxFor(x=>x.SoLuongTon,new{@class="form-control",type="number",min="0"})
+<label>Tên file ảnh (trong Images/hoa)</label>@Html.TextBoxFor(x=>x.HinhAnh,new{@class="form-control"})
+<label>Loại hoa</label>@Html.DropDownListFor(x=>x.MaLoai,(SelectList)ViewBag.Loai,new{@class="form-select"})
+<label>@Html.CheckBoxFor(x=>x.TrangThai) Đang bán</label><br/><button class="btn btn-primary">Lưu</button>}

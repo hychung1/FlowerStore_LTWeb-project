@@ -1,0 +1,9 @@
+﻿@using System.Collections.Generic
+@using System.Linq
+@model IEnumerable<doAn_LTWeb.Models.Hoa>
+@{var cart = (doAn_LTWeb.Models.GioHang)ViewBag.Cart;}
+<h2>Giỏ hàng</h2><p class="text-danger">@TempData["Error"]</p><p class="text-success">@TempData["Success"]</p>
+<table class="table"><tr><th>Hoa</th><th>Giá</th><th>Số lượng</th><th>Thành tiền</th><th></th></tr>
+@foreach(var h in Model){<tr><td>@h.TenHoa</td><td>@h.GiaBan.ToString("N0")</td><td>@using(Html.BeginForm("CapNhatGioHang","GioHang")){@Html.AntiForgeryToken()<input type="hidden" name="id" value="@h.MaHoa"/><input type="number" name="soLuong" min="0" value="@cart.SoLuong(h.MaHoa)"/><button>Cập nhật</button>}</td><td>@((h.GiaBan*cart.SoLuong(h.MaHoa)).ToString("N0"))</td><td>@using(Html.BeginForm("XoaGioHang","GioHang")){@Html.AntiForgeryToken()<input type="hidden" name="id" value="@h.MaHoa"/><button>Xóa</button>}</td></tr>}
+</table><h4>Tổng: @Model.Sum(h=>h.GiaBan*cart.SoLuong(h.MaHoa)).ToString("N0") VNĐ</h4>
+@if(Model.Any()){if(Session["MaKH"]==null){<a href="@Url.Action("DangNhap","TaiKhoan")">Đăng nhập để đặt hàng</a>}else{using(Html.BeginForm("DatHang","GioHang")){@Html.AntiForgeryToken()<label>Địa chỉ giao</label><input name="diaChi" required class="form-control"/><label>Số điện thoại</label><input name="soDT" required class="form-control"/><button class="btn btn-success">Đặt hàng</button>}}}
