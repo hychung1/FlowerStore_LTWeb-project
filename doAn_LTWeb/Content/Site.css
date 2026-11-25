@@ -1,24 +1,133 @@
-﻿body {
-    padding-top: 50px;
-    padding-bottom: 20px;
+﻿/* Site.css - giao diện chung của website Hoa Yêu Thương (Bootstrap 5 qua CDN) */
+
+.navbar-custom {
+    background-color: #d63384;
 }
 
-/* Set padding to keep content from hitting the edges */
-.body-content {
-    padding-left: 15px;
-    padding-right: 15px;
+    .navbar-custom .nav-link,
+    .navbar-custom .navbar-brand {
+        color: white !important;
+    }
+
+    .navbar-custom .navbar-nav {
+        flex-wrap: wrap;
+    }
+
+    .navbar-custom .nav-link {
+        white-space: nowrap;
+        padding: .55rem .65rem;
+        font-size: .98rem;
+        border: 0;
+        background: transparent;
+        text-decoration: none;
+        border-radius: .3rem;
+    }
+
+        .navbar-custom .nav-link:hover,
+        .navbar-custom .nav-link:focus-visible {
+            background-color: rgba(255,255,255,.18);
+        }
+
+    .navbar-custom .navbar-brand {
+        white-space: nowrap;
+    }
+
+    .navbar-custom .navbar-collapse {
+        gap: .5rem;
+        flex-wrap: wrap;
+    }
+
+    .navbar-custom .nav-search {
+        flex: 0 1 245px;
+        min-width: 180px;
+    }
+
+    .navbar-custom .navbar-toggler {
+        border-color: rgba(255,255,255,.55);
+    }
+
+    .navbar-custom .nav-logout {
+        margin: 0;
+    }
+
+        .navbar-custom .nav-logout button {
+            cursor: pointer;
+            text-align: left;
+        }
+
+.header-actions {
+    flex-wrap: wrap;
+    gap: .5rem;
 }
 
-/* Override the default bootstrap behavior where horizontal description lists 
-   will truncate terms that are too long to fit in the left column 
-*/
-.dl-horizontal dt {
-    white-space: normal;
+@media (max-width: 1199.98px) {
+    .navbar-custom .nav-search {
+        width: 100%;
+        max-width: 420px;
+        margin-top: .5rem;
+    }
 }
 
-/* Set width on the form input elements since they're 100% wide by default */
-input,
-select,
-textarea {
-    max-width: 280px;
+/* Banner trang chủ (đường dẫn ảnh tính từ thư mục Content) */
+.hero-banner {
+    background: url('../Images/banner/hero_main.jpg') no-repeat center center;
+    background-size: cover;
+    height: 250px;
+}
+
+.text-shadow {
+    text-shadow: 0 2px 6px rgba(0,0,0,.6);
+}
+
+/* Thẻ sản phẩm */
+.card-product {
+    transition: transform .2s;
+}
+
+    .card-product:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,.1);
+    }
+
+    .card-product .card-img-top {
+        height: 220px;
+        object-fit: cover;
+    }
+
+.price-new {
+    color: #dc3545;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.price-old {
+    text-decoration: line-through;
+    color: #6c757d;
+    font-size: .9rem;
+}
+
+/* Giỏ hàng */
+.cart-thumb {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: .4rem;
+}
+
+.cart-qty {
+    width: 90px;
+}
+
+/* Biểu mẫu: để Bootstrap tự quyết định chiều rộng ô nhập */
+.form-card {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+/* Chân trang */
+footer {
+    background-color: #343a40;
+    color: white;
+    margin-top: 40px;
+    padding: 20px 0;
 }

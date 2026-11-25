@@ -1,5 +1,4 @@
-﻿@using doAn_LTWeb.Controllers
-@model IEnumerable<doAn_LTWeb.Models.Hoa>
+﻿@model IEnumerable<doAn_LTWeb.Models.Hoa>
 @{
     ViewBag.Title = "Danh Sách Hoa Tươi";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -21,7 +20,7 @@
     }
 </div>
 
-@if (!Model.Any())
+@if (Model == null || !Model.Any())
 {
     <div class="alert alert-warning text-center" role="alert">
         Không tìm thấy sản phẩm hoa nào phù hợp với từ khóa của bạn!
@@ -32,27 +31,7 @@ else
     <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
         @foreach (var item in Model)
         {
-            <div class="col">
-                <div class="card h-100 card-product">
-                    <img src="@Url.Content("~/Images/hoa/" + item.HinhAnh)" onerror="this.onerror=null;this.src='@Url.Content("~/Images/banner/hero_sec.jpg")';" class="card-img-top" alt="@item.TenHoa">
-                    <div class="card-body text-center">
-                        <span class="badge bg-secondary mb-2">@item.DanhMuc</span>
-                        <h5 class="card-title text-truncate">@item.TenHoa</h5>
-                        <p class="card-text text-muted small text-truncate">@item.MoTa</p>
-                        <div class="mb-2">
-                            <span class="price-new">@item.GiaBan.ToString("N0") VNĐ</span> <br />
-                            <span class="price-old">@item.GiaGoc.ToString("N0") VNĐ</span>
-                        </div>
-                    </div>
-                    <div class="card-footer bg-white border-top-0 d-flex justify-content-between">
-                        <a href="@Url.Action("Details", "Hoa", new { id = item.MaHoa })" class="btn btn-outline-secondary btn-sm"><i class="fas fa-eye"></i> Chi tiết</a>
-                        @if (Quyen.MuaHang(Session)) {
-                            using(Html.BeginForm("ThemGioHang","GioHang",FormMethod.Post, new { @class="m-0 js-add-cart" })) { @Html.AntiForgeryToken() <input type="hidden" name="id" value="@item.MaHoa"/><input type="hidden" name="returnUrl" value="@Request.RawUrl"/><button class="btn btn-danger btn-sm" type="submit" disabled="@(item.SoLuongTon <= 0 ? "disabled" : null)">Thêm vào giỏ</button> }
-                        }
-                    </div>
-                </div>
-            </div>
+            @Html.Partial("_HoaCard", item)
         }
     </div>
 }
-
