@@ -2,9 +2,9 @@
 @model IEnumerable<doAn_LTWeb.Models.Hoa>
 @{ bool admin = Quyen.Co(Session, Quyen.Admin); ViewBag.Title = admin ? "Quản lý hoa" : "Quản lý kho"; }
 <h2>@ViewBag.Title</h2>
-@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
-@if (admin) { <a href="@Url.Action("Create", "Hoa")" class="btn btn-primary mb-2">Thêm hoa</a> }
+@Html.Partial("_ThongBao")
+@if (admin)
+{<a href="@Url.Action("Create", "Hoa")" class="btn btn-primary mb-2">Thêm hoa</a>}
 <div class="table-responsive">
     <table class="table align-middle">
         <thead>
@@ -20,7 +20,8 @@
                     <td>@(h.TrangThai ? "Đang bán" : "Ngừng bán")</td>
                     <td>
                         <div class="d-flex flex-wrap gap-2 align-items-center">
-                            @if (admin) { <a href="@Url.Action("Edit", "Hoa", new { id = h.MaHoa })" class="btn btn-sm btn-primary">Sửa</a> }
+                            @if (admin)
+                            {<a href="@Url.Action("Edit", "Hoa", new { id = h.MaHoa })" class="btn btn-sm btn-primary">Sửa</a>}
                             @if (admin && h.TrangThai)
                             {
                                 using (Html.BeginForm("Delete", "Hoa", new { id = h.MaHoa }, FormMethod.Post, new { @class = "m-0" }))
@@ -29,8 +30,10 @@
                                     <button type="submit" class="btn btn-sm btn-danger">Ngừng bán</button>
                                 }
                             }
-                            @if (!admin) {
-                                using (Html.BeginForm("CapNhatTon", "Hoa", FormMethod.Post, new { @class = "d-flex gap-2" })) {
+                            @if (!admin)
+                            {
+                                using (Html.BeginForm("CapNhatTon", "Hoa", FormMethod.Post, new { @class = "d-flex gap-2" }))
+                                {
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@h.MaHoa" />
                                     <input type="number" name="soLuong" min="0" required value="@h.SoLuongTon" class="form-control form-control-sm" style="width:90px" aria-label="Số lượng tồn" />

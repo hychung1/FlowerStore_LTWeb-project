@@ -1,0 +1,30 @@
+﻿@using doAn_LTWeb.Controllers
+@model doAn_LTWeb.Models.Hoa
+@* Partial View: thẻ hiển thị một sản phẩm hoa (dùng ở trang chủ) *@
+<div class="col">
+    <div class="card h-100 card-product">
+        <img src="@Url.Content("~/Images/hoa/" + Model.HinhAnh)" onerror="this.onerror=null;this.src='@Url.Content("~/Images/banner/hero_sec.jpg")';" class="card-img-top" alt="@Model.TenHoa">
+        <div class="card-body text-center">
+            <span class="badge bg-secondary mb-2">@Model.DanhMuc</span>
+            <h5 class="card-title text-truncate">@Model.TenHoa</h5>
+            <p class="card-text text-muted small text-truncate">@Model.MoTa</p>
+            <div class="mb-2">
+                <span class="price-new">@Model.GiaBan.ToString("N0") VNĐ</span> <br />
+                <span class="price-old">@Model.GiaGoc.ToString("N0") VNĐ</span>
+            </div>
+        </div>
+        <div class="card-footer bg-white border-top-0 d-flex justify-content-between">
+            <a href="@Url.Action("Details", "Hoa", new { id = Model.MaHoa })" class="btn btn-outline-secondary btn-sm"><i class="fas fa-eye"></i> Chi tiết</a>
+            @if (Quyen.MuaHang(Session))
+            {
+                using (Html.BeginForm("ThemGioHang", "GioHang", FormMethod.Post, new { @class = "m-0 js-add-cart" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.MaHoa" />
+                    <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+                    <button class="btn btn-danger btn-sm" type="submit" disabled="@(Model.SoLuongTon <= 0 ? "disabled" : null)">Thêm vào giỏ</button>
+                }
+            }
+        </div>
+    </div>
+</div>

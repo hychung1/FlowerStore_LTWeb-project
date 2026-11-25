@@ -1,3 +1,39 @@
-﻿<h2>Đăng ký</h2><p class="text-danger">@ViewBag.Error</p>
-@using(Html.BeginForm()){ @Html.AntiForgeryToken() <label>Họ tên</label><input name="hoTen" required class="form-control"/><label>Email</label><input name="email" type="email" required class="form-control"/><label>Số điện thoại</label><input name="soDT" required class="form-control"/><label>Mật khẩu</label><input name="matKhau" type="password" minlength="8" required class="form-control"/><br/><button class="btn btn-primary">Xác nhận</button>}
-<a class="btn btn-outline-danger mt-3" href="@Url.Action("DangNhap","TaiKhoan")"><i class="fas fa-arrow-left"></i> Quay lại đăng nhập</a>
+﻿@{ ViewBag.Title = "Đăng ký"; }
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="mb-4 text-center text-danger">Đăng ký</h2>
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.Error</div>
+                }
+                @using (Html.BeginForm("DangKy", "TaiKhoan", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label for="hoTen" class="form-label">Họ tên</label>
+                        <input id="hoTen" name="hoTen" required class="form-control" autocomplete="name" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input id="email" name="email" type="email" required class="form-control" autocomplete="email" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="soDT" class="form-label">Số điện thoại</label>
+                        <input id="soDT" name="soDT" required class="form-control" autocomplete="tel" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="matKhau" class="form-label">Mật khẩu</label>
+                        <input id="matKhau" name="matKhau" type="password" minlength="8" required class="form-control" autocomplete="new-password" />
+                        <div class="form-text">Mật khẩu tối thiểu 8 ký tự.</div>
+                    </div>
+                    <button class="btn btn-danger w-100" type="submit">Xác nhận</button>
+                }
+                <div class="text-center mt-3">
+                    <a class="btn btn-outline-danger w-100" href="@Url.Action("DangNhap", "TaiKhoan")"><i class="fas fa-arrow-left"></i> Quay lại đăng nhập</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
