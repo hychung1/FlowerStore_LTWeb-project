@@ -1,0 +1,9 @@
+﻿@* Partial View: hiển thị thông báo lỗi / thành công lấy từ TempData *@
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}

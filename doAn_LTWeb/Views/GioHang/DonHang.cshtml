@@ -1,21 +1,34 @@
 ﻿@using doAn_LTWeb.Controllers
 @model IEnumerable<doAn_LTWeb.Models.HoaDon>
-@{ ViewBag.Title = "Đơn hàng"; bool admin=Quyen.Co(Session,Quyen.Admin); bool sales=Quyen.Co(Session,Quyen.BanHang); bool ship=Quyen.Co(Session,Quyen.GiaoHang); }
+@{ ViewBag.Title = "Đơn hàng"; bool admin = Quyen.Co(Session, Quyen.Admin); bool sales = Quyen.Co(Session, Quyen.BanHang); bool ship = Quyen.Co(Session, Quyen.GiaoHang); }
 <h2 class="mb-3">Đơn hàng</h2>
-@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Mã</th><th>Ngày</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
-@foreach(var h in Model){
-    <tr><td>@h.MaHD</td><td>@h.NgayLap</td><td>@h.TongThanhToan.ToString("N0") VNĐ</td><td>@h.TrangThai</td><td>
-        <div class="d-flex gap-2 flex-wrap">
-        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("ChiTietDonHang",new{id=h.MaHD})"><i class="fas fa-eye"></i> Chi tiết</a>
-        @if ((h.TrangThai=="Chờ xử lý" && (admin||sales)) || (h.TrangThai=="Đang giao" && (admin||ship))) {
-            using(Html.BeginForm("CapNhatTrangThai","GioHang", FormMethod.Post, new { @class="m-0" })) {
-                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@h.MaHD"/><input type="hidden" name="trangThai" value="@(h.TrangThai=="Chờ xử lý"?"Đang giao":"Hoàn thành")"/>
-                <button class="btn btn-sm btn-success" type="submit">@(h.TrangThai=="Chờ xử lý"?"Tiếp nhận / giao":"Xác nhận hoàn thành")</button>
+@Html.Partial("_ThongBao")
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Mã</th><th>Ngày</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                <tr>
+                    <td>@h.MaHD</td>
+                    <td>@h.NgayLap</td>
+                    <td>@h.TongThanhToan.ToString("N0") VNĐ</td>
+                    <td>@h.TrangThai</td>
+                    <td>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("ChiTietDonHang",new{id=h.MaHD})"><i class="fas fa-eye"></i> Chi tiết</a>
+                            @if ((h.TrangThai == "Chờ xử lý" && (admin || sales)) || (h.TrangThai == "Đang giao" && (admin || ship)))
+                            {
+                                using (Html.BeginForm("CapNhatTrangThai", "GioHang", FormMethod.Post, new { @class = "m-0" }))
+                                {
+                                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@h.MaHD" /><input type="hidden" name="trangThai" value="@(h.TrangThai=="Chờ xử lý"?"Đang giao":"Hoàn thành")" />
+                                    <button class="btn btn-sm btn-success" type="submit">@(h.TrangThai=="Chờ xử lý"?"Tiếp nhận / giao":"Xác nhận hoàn thành")</button>
+                                }
+                            }
+                        </div>
+                    </td>
+                </tr>
             }
-        }
-        </div>
-    </td></tr>
-}
-</tbody></table></div>
+        </tbody>
+    </table>
+</div>
