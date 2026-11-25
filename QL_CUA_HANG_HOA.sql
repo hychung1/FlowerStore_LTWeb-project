@@ -1,4 +1,14 @@
-﻿------------------------------------------------------------------
+﻿USE master;
+GO
+
+IF DB_ID(N'QL_CUA_HANG_HOA') IS NOT NULL
+BEGIN
+    ALTER DATABASE QL_CUA_HANG_HOA SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE QL_CUA_HANG_HOA;
+END
+GO
+
+------------------------------------------------------------------
 -- TẠO CƠ SỞ DỮ LIỆU: QL_CUA_HANG_HOA
 ------------------------------------------------------------------
 CREATE DATABASE QL_CUA_HANG_HOA;

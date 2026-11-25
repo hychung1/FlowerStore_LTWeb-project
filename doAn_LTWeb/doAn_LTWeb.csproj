@@ -206,6 +206,8 @@
     <Content Include="Views\GioHang\DonHang.cshtml" />
     <Content Include="Views\GioHang\ChiTietDonHang.cshtml" />
     <Content Include="Views\Hoa\Details.cshtml" />
+    <Content Include="Views\Shared\_HoaCard.cshtml" />
+    <Content Include="Views\Shared\_ThongBao.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

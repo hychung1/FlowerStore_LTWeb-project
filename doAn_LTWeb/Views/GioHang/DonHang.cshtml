@@ -1,6 +1,6 @@
 ﻿@using doAn_LTWeb.Controllers
 @model IEnumerable<doAn_LTWeb.Models.HoaDon>
-@{ ViewBag.Title = "Đơn hàng"; bool admin=Quyen.Co(Session,Quyen.Admin); bool sales=Quyen.Co(Session,Quyen.BanHang); bool ship=Quyen.Co(Session,Quyen.GiaoHang); }
+@{ ViewBag.Title = "Đơn hàng"; bool admin = Quyen.Co(Session, Quyen.Admin); bool sales = Quyen.Co(Session, Quyen.BanHang); bool ship = Quyen.Co(Session, Quyen.GiaoHang); }
 <h2 class="mb-3">Đơn hàng</h2>
 @Html.Partial("_ThongBao")
 <div class="table-responsive">
