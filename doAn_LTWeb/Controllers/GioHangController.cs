@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Web.Mvc;
 using doAn_LTWeb.Models;
 
@@ -31,6 +32,17 @@ namespace doAn_LTWeb.Controllers
             if (Session["HoTen"] == null) return RedirectToAction("DangNhap", "TaiKhoan");
             return new HttpStatusCodeResult(403);
         }
+        private decimal TongGioHang(GioHang gh)
+        {
+            decimal tong = 0;
+            foreach (CartItem item in gh.DanhSach)
+            {
+                Hoa hoa = dl.GetHoaById(item.MaHoa);
+                if (hoa != null) tong += hoa.GiaBan * item.SoLuong;
+            }
+            return tong;
+        }
+        private static string Csv(string s) { return "\"" + (s ?? "").Replace("\"", "\"\"") + "\""; }
 
         public ActionResult DonHang()
         {
@@ -71,7 +83,48 @@ namespace doAn_LTWeb.Controllers
                 if (hoa != null) list.Add(hoa);
             }
             ViewBag.Cart = gh;
+            decimal tong = TongGioHang(gh);
+            decimal giam = 0;
+            string maVoucher = Session["MaVoucher"] as string;
+            if (!string.IsNullOrEmpty(maVoucher))
+            {
+                // Tính lại theo giỏ hiện tại để voucher không bị lệch khi thêm/bớt hàng.
+                string loi;
+                giam = dl.TinhGiamGia(maVoucher, tong, out loi);
+                if (giam <= 0) { Session.Remove("MaVoucher"); Session.Remove("GiamGia"); maVoucher = null; }
+                else Session["GiamGia"] = giam;
+            }
+            ViewBag.MaVoucher = maVoucher;
+            ViewBag.GiamGia = giam;
+            ViewBag.TongTien = tong;
+            ViewBag.ThanhToan = Math.Max(0, tong - giam);
             return View(list);
+        }
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult ApDungVoucher(string maVoucher)
+        {
+            if (!Quyen.MuaHang(Session)) return new HttpStatusCodeResult(403);
+            string ma = (maVoucher ?? "").Trim();
+            string loi = null;
+            decimal giam = string.IsNullOrEmpty(ma) ? 0 : dl.TinhGiamGia(ma, TongGioHang(LayGioHang()), out loi);
+            if (giam <= 0)
+            {
+                TempData["Error"] = string.IsNullOrEmpty(ma) ? "Nhập mã voucher." : loi;
+            }
+            else
+            {
+                Session["MaVoucher"] = ma;
+                Session["GiamGia"] = giam;
+                TempData["Success"] = "Áp dụng voucher thành công.";
+            }
+            return RedirectToAction("Index");
+        }
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult BoVoucher()
+        {
+            Session.Remove("MaVoucher");
+            Session.Remove("GiamGia");
+            return RedirectToAction("Index");
         }
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult ThemGioHang(int id, string returnUrl)
@@ -151,14 +204,35 @@ namespace doAn_LTWeb.Controllers
                 return RedirectToAction("Index");
             }
             string loi;
-            int id = dl.TaoDonHang(MaKhach, diaChi, soDT, gh, out loi);
+            string maVoucher = Session["MaVoucher"] as string;
+            decimal giam = 0;
+            if (!string.IsNullOrEmpty(maVoucher))
+            {
+                decimal tong = TongGioHang(gh);
+                giam = dl.TinhGiamGia(maVoucher, tong, out loi);
+                if (giam <= 0) { maVoucher = null; giam = 0; }
+            }
+            int id = dl.TaoDonHang(MaKhach, diaChi, soDT, gh, maVoucher, giam, out loi);
             if (id > 0)
             {
                 Session["Cart"] = new GioHang();
+                Session.Remove("MaVoucher");
+                Session.Remove("GiamGia");
                 TempData["Success"] = "Đặt hàng thành công. Mã đơn: " + id;
             }
             else TempData["Error"] = loi;
             return RedirectToAction("Index");
+        }
+        public ActionResult XuatDonHang()
+        {
+            if (!TatCaDon) return new HttpStatusCodeResult(403);
+            StringBuilder csv = new StringBuilder();
+            csv.AppendLine("MaHD,NgayLap,TongThanhToan,TrangThai,DiaChiGiao,SDTGiao");
+            foreach (HoaDon h in dl.LayDonHang(0, true, false))
+                csv.AppendLine(string.Join(",", h.MaHD, Csv(h.NgayLap.HasValue ? h.NgayLap.Value.ToString("dd/MM/yyyy HH:mm") : ""),
+                    h.TongThanhToan.ToString("F2"), Csv(h.TrangThai), Csv(h.DiaChiGiao), Csv(h.SDTGiao)));
+            byte[] file = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
+            return File(file, "text/csv", "DonHang.csv");
         }
     }
 }

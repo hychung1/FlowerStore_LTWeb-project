@@ -93,6 +93,40 @@ namespace doAn_LTWeb.Controllers
             Session.Abandon();
             return RedirectToAction("Index", "Home");
         }
+
+        public ActionResult ThongTin()
+        {
+            if (!(Session["MaKH"] is int)) return RedirectToAction("DangNhap");
+            int maKH = (int)Session["MaKH"];
+            KhachHang kh = dl.LayKhachHang(maKH);
+            if (kh == null) return RedirectToAction("Index", "Home");
+            ViewBag.DonHang = dl.LayDonHang(maKH, false, false);
+            return View(kh);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult ThongTin(KhachHang kh)
+        {
+            if (!(Session["MaKH"] is int) || (int)Session["MaKH"] != kh.MaKH)
+                return new HttpStatusCodeResult(403);
+            if (string.IsNullOrWhiteSpace(kh.HoTen) || kh.HoTen.Length > 100 ||
+                (!string.IsNullOrEmpty(kh.SoDT) && kh.SoDT.Length > 15) ||
+                (!string.IsNullOrEmpty(kh.DiaChi) && kh.DiaChi.Length > 200))
+            {
+                ViewBag.Error = "Thông tin không hợp lệ.";
+                ViewBag.DonHang = dl.LayDonHang(kh.MaKH, false, false);
+                return View(kh);
+            }
+            if (dl.CapNhatKhachHang(kh))
+            {
+                Session["HoTen"] = kh.HoTen;
+                TempData["Success"] = "Đã cập nhật hồ sơ.";
+                return RedirectToAction("ThongTin");
+            }
+            ViewBag.Error = "Không thể cập nhật hồ sơ.";
+            ViewBag.DonHang = dl.LayDonHang(kh.MaKH, false, false);
+            return View(kh);
+        }
     }
 
     // Kiểm tra quyền theo mã nhân viên trong Session; dữ liệu quyền lấy từ Model.

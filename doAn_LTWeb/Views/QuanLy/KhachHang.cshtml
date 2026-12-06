@@ -1,0 +1,27 @@
+@model List<doAn_LTWeb.Models.KhachHang>
+@{ ViewBag.Title = "Quản lý khách hàng"; }
+<h2 class="mb-3 text-danger"><i class="fas fa-users"></i> Quản lý khách hàng</h2>
+@Html.Partial("_ThongBao")
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Mã</th><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th>Địa chỉ</th><th>Ngày tạo</th></tr></thead>
+        <tbody>
+            @foreach (var kh in Model)
+            {
+                <tr>
+                    <td>@kh.MaKH</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge rounded-circle bg-danger text-white">@(kh.HoTen.Length > 0 ? kh.HoTen.Substring(0, 1).ToUpper() : "?")</span>
+                            @kh.HoTen
+                        </div>
+                    </td>
+                    <td>@kh.Email</td>
+                    <td>@kh.SoDT</td>
+                    <td>@kh.DiaChi</td>
+                    <td>@(kh.NgayTao.HasValue ? kh.NgayTao.Value.ToString("dd/MM/yyyy") : "")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

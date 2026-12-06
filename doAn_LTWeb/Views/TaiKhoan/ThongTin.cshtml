@@ -1,0 +1,75 @@
+@model doAn_LTWeb.Models.KhachHang
+@using System.Collections.Generic
+@using doAn_LTWeb.Models
+@{
+    ViewBag.Title = "Hồ sơ của tôi";
+    var donHang = ViewBag.DonHang as List<HoaDon> ?? new List<HoaDon>();
+}
+<h2 class="mb-4 text-danger"><i class="fas fa-user-circle"></i> Hồ sơ khách hàng</h2>
+@Html.Partial("_ThongBao")
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Thông tin cá nhân</h5>
+                @using (Html.BeginForm("ThongTin", "TaiKhoan", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.MaKH)
+                    <div class="mb-3">
+                        <label for="HoTen" class="form-label">Họ tên</label>
+                        @Html.TextBoxFor(m => m.HoTen, new { @class = "form-control", required = "required" })
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" value="@Model.Email" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label for="SoDT" class="form-label">Số điện thoại</label>
+                        @Html.TextBoxFor(m => m.SoDT, new { @class = "form-control" })
+                    </div>
+                    <div class="mb-3">
+                        <label for="DiaChi" class="form-label">Địa chỉ</label>
+                        @Html.TextAreaFor(m => m.DiaChi, new { @class = "form-control", rows = "2" })
+                    </div>
+                    <button class="btn btn-danger" type="submit">Cập nhật</button>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Đơn hàng đã đặt</h5>
+                @if (donHang.Count == 0)
+                {
+                    <p class="text-muted">Bạn chưa có đơn hàng nào.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead><tr><th>Mã</th><th>Ngày</th><th>Tổng</th><th>Trạng thái</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var h in donHang)
+                                {
+                                    <tr>
+                                        <td>@h.MaHD</td>
+                                        <td>@(h.NgayLap.HasValue ? h.NgayLap.Value.ToString("dd/MM/yyyy") : "")</td>
+                                        <td>@h.TongThanhToan.ToString("N0") VNĐ</td>
+                                        <td>@h.TrangThai</td>
+                                        <td><a class="btn btn-sm btn-outline-secondary" href="@Url.Action("ChiTietDonHang", "GioHang", new { id = h.MaHD })">Xem</a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

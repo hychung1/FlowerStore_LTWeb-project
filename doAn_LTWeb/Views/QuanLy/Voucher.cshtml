@@ -1,0 +1,75 @@
+@model List<doAn_LTWeb.Models.Voucher>
+@{ ViewBag.Title = "Quản lý voucher"; }
+<h2 class="mb-3 text-danger"><i class="fas fa-ticket-alt"></i> Quản lý voucher</h2>
+@Html.Partial("_ThongBao")
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <h5 class="mb-3">Thêm voucher</h5>
+        @using (Html.BeginForm("LuuVoucher", "QuanLy", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="row g-3">
+                <div class="col-md-3"><label class="form-label">Mã</label><input name="MaVoucher" class="form-control" required maxlength="20" /></div>
+                <div class="col-md-3"><label class="form-label">Tên voucher</label><input name="TenVoucher" class="form-control" required maxlength="100" /></div>
+                <div class="col-md-3">
+                    <label class="form-label">Loại giảm</label>
+                    <select name="LoaiGiamGia" class="form-select"><option value="TIENMAT">Tiền mặt</option><option value="PHANTRAM">Phần trăm</option></select>
+                </div>
+                <div class="col-md-3"><label class="form-label">Giá trị</label><input name="GiaTri" type="number" step="0.01" min="0" class="form-control" required /></div>
+                <div class="col-md-3"><label class="form-label">Đơn tối thiểu</label><input name="DonHangToiThieu" type="number" step="0.01" min="0" value="0" class="form-control" /></div>
+                <div class="col-md-3"><label class="form-label">Giảm tối đa</label><input name="GiamToiDa" type="number" step="0.01" min="0" class="form-control" /></div>
+                <div class="col-md-3"><label class="form-label">Từ ngày</label><input name="NgayBatDau" type="date" class="form-control" /></div>
+                <div class="col-md-3"><label class="form-label">Đến ngày</label><input name="NgayKetThuc" type="date" class="form-control" /></div>
+                <div class="col-md-3"><label class="form-label">Số lượt</label><input name="SoLuongDung" type="number" min="0" value="100" class="form-control" /></div>
+            </div>
+            <button class="btn btn-danger mt-3" type="submit">Thêm voucher</button>
+        }
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Mã</th><th>Tên</th><th>Giảm</th><th>Từ ngày</th><th>Đến ngày</th><th>Còn</th><th>Thao tác</th></tr></thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr>
+                    <td>@v.MaVoucher</td>
+                    <td>@v.TenVoucher</td>
+                    <td>@(v.LoaiGiamGia == "PHANTRAM" ? v.GiaTri + "%" : v.GiaTri.ToString("N0") + "đ")</td>
+                    <td>@(v.NgayBatDau.HasValue ? v.NgayBatDau.Value.ToString("dd/MM/yyyy") : "")</td>
+                    <td>@(v.NgayKetThuc.HasValue ? v.NgayKetThuc.Value.ToString("dd/MM/yyyy") : "")</td>
+                    <td>@v.SoLuongDung</td>
+                    <td>
+                        <div class="d-flex gap-2 flex-wrap">
+                            @using (Html.BeginForm("LuuVoucher", "QuanLy", FormMethod.Post, new { @class = "d-flex gap-1 m-0" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="MaVoucher" value="@v.MaVoucher" />
+                                <input name="TenVoucher" value="@v.TenVoucher" class="form-control form-control-sm" />
+                                <select name="LoaiGiamGia" class="form-select form-select-sm">
+                                    <option value="TIENMAT" selected="@(v.LoaiGiamGia == "TIENMAT" ? "selected" : null)">Tiền mặt</option>
+                                    <option value="PHANTRAM" selected="@(v.LoaiGiamGia == "PHANTRAM" ? "selected" : null)">Phần trăm</option>
+                                </select>
+                                <input name="GiaTri" type="number" step="0.01" min="0" value="@v.GiaTri" class="form-control form-control-sm" />
+                                <input name="DonHangToiThieu" type="number" step="0.01" min="0" value="@(v.DonHangToiThieu ?? 0)" class="form-control form-control-sm" />
+                                <input name="GiamToiDa" type="number" step="0.01" min="0" value="@v.GiamToiDa" class="form-control form-control-sm" />
+                                <input name="NgayBatDau" type="date" value="@(v.NgayBatDau.HasValue ? v.NgayBatDau.Value.ToString("yyyy-MM-dd") : "")" class="form-control form-control-sm" />
+                                <input name="NgayKetThuc" type="date" value="@(v.NgayKetThuc.HasValue ? v.NgayKetThuc.Value.ToString("yyyy-MM-dd") : "")" class="form-control form-control-sm" />
+                                <input name="SoLuongDung" type="number" min="0" value="@v.SoLuongDung" class="form-control form-control-sm" />
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Lưu</button>
+                            }
+                            @using (Html.BeginForm("XoaVoucher", "QuanLy", FormMethod.Post, new { @class = "m-0" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="maVoucher" value="@v.MaVoucher" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Xóa voucher này?');">Xóa</button>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,48 @@
+@model List<doAn_LTWeb.Models.LoaiHoa>
+@{ ViewBag.Title = "Quản lý loại hoa"; }
+<h2 class="mb-3 text-danger"><i class="fas fa-tags"></i> Quản lý loại hoa</h2>
+@Html.Partial("_ThongBao")
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-3">
+        <h5 class="mb-3">Thêm loại hoa</h5>
+        @using (Html.BeginForm("ThemLoai", "QuanLy", FormMethod.Post, new { @class = "d-flex gap-2" }))
+        {
+            @Html.AntiForgeryToken()
+            <input name="tenLoai" class="form-control" placeholder="Tên loại hoa" required maxlength="100" />
+            <button class="btn btn-danger" type="submit">Thêm</button>
+        }
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Mã</th><th>Tên loại hoa</th><th style="width: 320px;">Thao tác</th></tr></thead>
+        <tbody>
+            @foreach (var loai in Model)
+            {
+                <tr>
+                    <td>@loai.MaLoai</td>
+                    <td>@loai.TenLoai</td>
+                    <td>
+                        <div class="d-flex gap-2 flex-wrap">
+                            @using (Html.BeginForm("SuaLoai", "QuanLy", FormMethod.Post, new { @class = "d-flex gap-2 m-0" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="maLoai" value="@loai.MaLoai" />
+                                <input name="tenLoai" value="@loai.TenLoai" class="form-control form-control-sm" required maxlength="100" />
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Sửa</button>
+                            }
+                            @using (Html.BeginForm("XoaLoai", "QuanLy", FormMethod.Post, new { @class = "m-0" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="maLoai" value="@loai.MaLoai" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Xóa loại hoa này?');">Xóa</button>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -57,7 +57,31 @@ else
             </tbody>
         </table>
     </div>
-    <h4 class="text-end text-danger mb-4">Tổng: @ds.Sum(h => h.GiaBan * cart.SoLuong(h.MaHoa)).ToString("N0") VNĐ</h4>
+    <div class="d-flex justify-content-end mb-4">
+        <div class="text-end">
+            <div>Tổng tiền hàng: <strong>@(((decimal)ViewBag.TongTien).ToString("N0")) VNĐ</strong></div>
+            <div class="text-success">Giảm voucher: <strong>-@(((decimal)ViewBag.GiamGia).ToString("N0")) VNĐ</strong></div>
+            <h4 class="text-danger">Thanh toán: @(((decimal)ViewBag.ThanhToan).ToString("N0")) VNĐ</h4>
+        </div>
+    </div>
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-3">
+            <h5 class="mb-3">Mã giảm giá</h5>
+            @if (!string.IsNullOrEmpty(ViewBag.MaVoucher as string))
+            {
+                <p>Đang áp dụng: <span class="badge bg-success">@ViewBag.MaVoucher</span></p>
+                <form method="post" action="@Url.Action("BoVoucher", "GioHang")" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">Bỏ voucher</button>
+                </form>
+            }
+            <form method="post" action="@Url.Action("ApDungVoucher", "GioHang")" class="d-flex gap-2 mt-2">
+                @Html.AntiForgeryToken()
+                <input name="maVoucher" class="form-control" placeholder="Nhập mã voucher" value="@ViewBag.MaVoucher" required />
+                <button class="btn btn-outline-danger" type="submit">Áp dụng</button>
+            </form>
+        </div>
+    </div>
 
     if (Session["MaKH"] == null)
     {

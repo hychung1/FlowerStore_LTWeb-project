@@ -1,7 +1,13 @@
 ﻿@using doAn_LTWeb.Controllers
 @model IEnumerable<doAn_LTWeb.Models.HoaDon>
 @{ ViewBag.Title = "Đơn hàng"; bool admin = Quyen.Co(Session, Quyen.Admin); bool sales = Quyen.Co(Session, Quyen.BanHang); bool ship = Quyen.Co(Session, Quyen.GiaoHang); }
-<h2 class="mb-3">Đơn hàng</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Đơn hàng</h2>
+    @if (admin)
+    {
+        <a class="btn btn-outline-success" href="@Url.Action("XuatDonHang", "GioHang")"><i class="fas fa-file-csv"></i> Xuất CSV</a>
+    }
+</div>
 @Html.Partial("_ThongBao")
 <div class="table-responsive">
     <table class="table align-middle">

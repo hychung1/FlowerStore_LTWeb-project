@@ -11,6 +11,7 @@
     bool isKho = Quyen.Co(Session, Quyen.Kho);
     bool canBuy = Quyen.MuaHang(Session);
     bool canOrders = Quyen.XemDon(Session);
+    bool laKhach = Session["MaKH"] is int;
     var roles = Quyen.Lay(Session);
 }
 <!DOCTYPE html>
@@ -76,6 +77,22 @@
                         @if (isAdmin || isKho)
                         {
                             <li class="nav-item"><a class="nav-link" href="@Url.Action("Index", "Hoa")">@(isAdmin ? "Quản lý hoa" : "Quản lý kho")</a></li>
+                        }
+                        @if (laKhach)
+                        {
+                            <li class="nav-item"><a class="nav-link" href="@Url.Action("ThongTin", "TaiKhoan")">Hồ sơ</a></li>
+                        }
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Quản lý</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="@Url.Action("LoaiHoa", "QuanLy")">Loại hoa</a></li>
+                                    <li><a class="dropdown-item" href="@Url.Action("KhachHang", "QuanLy")">Khách hàng</a></li>
+                                    <li><a class="dropdown-item" href="@Url.Action("Voucher", "QuanLy")">Voucher</a></li>
+                                    <li><a class="dropdown-item" href="@Url.Action("ThongKe", "QuanLy")">Thống kê doanh thu</a></li>
+                                </ul>
+                            </li>
                         }
                         @if (loggedIn)
                         {

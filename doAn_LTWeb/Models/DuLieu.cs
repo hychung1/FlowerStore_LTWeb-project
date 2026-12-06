@@ -258,7 +258,7 @@ namespace doAn_LTWeb.Models
             }
         }
         // Đặt hàng: lưu hóa đơn, chi tiết, trừ tồn trong cùng transaction.
-        public int TaoDonHang(int maKH, string diaChi, string soDT, GioHang gh, out string loi)
+        public int TaoDonHang(int maKH, string diaChi, string soDT, GioHang gh, string maVoucher, decimal giamGia, out string loi)
         {
             loi = null;
             using (SqlConnection con = new SqlConnection(strCon))
@@ -282,11 +282,11 @@ namespace doAn_LTWeb.Models
                             decimal gia;
                             using (SqlCommand cmd = new SqlCommand("UPDATE HOA SET SOLUONG_TON=SOLUONG_TON-@n OUTPUT INSERTED.GIA_BAN WHERE MAHOA=@h AND TRANGTHAI=1 AND SOLUONG_TON>=@n", con, t))
                             {
-                                if (item.SoLuong <= 0) throw new InvalidOperationException();
+                                if (item.SoLuong <= 0) throw new InvalidOperationException("Sản phẩm không đủ tồn kho.");
                                 cmd.Parameters.AddWithValue("@n", item.SoLuong);
                                 cmd.Parameters.AddWithValue("@h", item.MaHoa);
                                 object kq = cmd.ExecuteScalar();
-                                if (kq == null || kq == DBNull.Value) throw new InvalidOperationException();
+                                if (kq == null || kq == DBNull.Value) throw new InvalidOperationException("Sản phẩm không đủ tồn kho.");
                                 gia = (decimal)kq;
                             }
                             using (SqlCommand cmd = new SqlCommand("INSERT INTO CT_HOADON(MAHD,MAHOA,SOLUONG,DONGIA,THANHTIEN) VALUES(@id,@h,@n,@p,@tt)", con, t))
@@ -300,20 +300,251 @@ namespace doAn_LTWeb.Models
                             }
                             tong += gia * item.SoLuong;
                         }
-                        using (SqlCommand cmd = new SqlCommand("UPDATE HOADON SET TONGTIEN_HANG=@t,TONG_THANHTOAN=@t WHERE MAHD=@id", con, t))
+                        if (!string.IsNullOrEmpty(maVoucher))
+                        {
+                            using (SqlCommand cmd = new SqlCommand("UPDATE VOUCHER SET SOLUONG_DUNG=SOLUONG_DUNG-1 WHERE MAVOUCHER=@ma AND SOLUONG_DUNG>0", con, t))
+                            {
+                                cmd.Parameters.AddWithValue("@ma", maVoucher);
+                                if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("Voucher đã hết lượt dùng.");
+                            }
+                        }
+                        decimal thanhToan = Math.Max(0, tong - giamGia);
+                        using (SqlCommand cmd = new SqlCommand("UPDATE HOADON SET TONGTIEN_HANG=@t,TONG_THANHTOAN=@tt WHERE MAHD=@id", con, t))
                         {
                             cmd.Parameters.AddWithValue("@t", tong);
+                            cmd.Parameters.AddWithValue("@tt", thanhToan);
                             cmd.Parameters.AddWithValue("@id", id);
+                            cmd.ExecuteNonQuery();
+                        }
+                        using (SqlCommand cmd = new SqlCommand("INSERT INTO THANHTOAN(MAHD,HINHTHUC,SOTIEN,TRANGTHAI) VALUES(@id,N'Tiền mặt',@t,N'Chưa thanh toán')", con, t))
+                        {
+                            cmd.Parameters.AddWithValue("@id", id);
+                            cmd.Parameters.AddWithValue("@t", thanhToan);
                             cmd.ExecuteNonQuery();
                         }
                         t.Commit();
                         return id;
                     }
-                    catch (InvalidOperationException) { t.Rollback(); loi = "Sản phẩm không đủ tồn kho."; }
+                    catch (InvalidOperationException ex) { t.Rollback(); loi = ex.Message; }
                     catch (SqlException) { t.Rollback(); loi = "Không thể lưu đơn hàng. Vui lòng thử lại."; }
                 }
             }
             return 0;
+        }
+
+        // Quản lý loại hoa
+        public bool ThemLoaiHoa(string tenLoai)
+        {
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("INSERT INTO LOAI_HOA(TENLOAI) VALUES(@ten)", con))
+            {
+                cmd.Parameters.AddWithValue("@ten", tenLoai);
+                con.Open();
+                try { return cmd.ExecuteNonQuery() > 0; }
+                catch (SqlException ex) { if (ex.Number == 2601 || ex.Number == 2627) return false; throw; }
+            }
+        }
+        public bool SuaLoaiHoa(int maLoai, string tenLoai)
+        {
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("UPDATE LOAI_HOA SET TENLOAI=@ten WHERE MALOAI=@id", con))
+            {
+                cmd.Parameters.AddWithValue("@ten", tenLoai);
+                cmd.Parameters.AddWithValue("@id", maLoai);
+                con.Open();
+                try { return cmd.ExecuteNonQuery() > 0; }
+                catch (SqlException ex) { if (ex.Number == 2601 || ex.Number == 2627) return false; throw; }
+            }
+        }
+        public bool XoaLoaiHoa(int maLoai)
+        {
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("DELETE FROM LOAI_HOA WHERE MALOAI=@id AND NOT EXISTS (SELECT 1 FROM HOA WHERE MALOAI=@id)", con))
+            {
+                cmd.Parameters.AddWithValue("@id", maLoai);
+                con.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        // Hồ sơ khách hàng
+        public KhachHang LayKhachHang(int maKH)
+        {
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("SELECT MAKH,HOTEN,EMAIL,SODT,DIACHI,NGAYTAO FROM KHACHHANG WHERE MAKH=@id", con))
+            {
+                cmd.Parameters.AddWithValue("@id", maKH);
+                con.Open();
+                using (SqlDataReader r = cmd.ExecuteReader())
+                    if (r.Read()) return new KhachHang
+                    {
+                        MaKH = r.GetInt32(0), HoTen = r.GetString(1), Email = r.GetString(2),
+                        SoDT = r.IsDBNull(3) ? null : r.GetString(3), DiaChi = r.IsDBNull(4) ? null : r.GetString(4),
+                        NgayTao = r.IsDBNull(5) ? (DateTime?)null : r.GetDateTime(5)
+                    };
+            }
+            return null;
+        }
+        public bool CapNhatKhachHang(KhachHang kh)
+        {
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("UPDATE KHACHHANG SET HOTEN=@ten,SODT=@sdt,DIACHI=@dc WHERE MAKH=@id", con))
+            {
+                cmd.Parameters.AddWithValue("@ten", kh.HoTen);
+                cmd.Parameters.AddWithValue("@sdt", (object)kh.SoDT ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@dc", (object)kh.DiaChi ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@id", kh.MaKH);
+                con.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+        public List<KhachHang> LayDanhSachKhachHang()
+        {
+            List<KhachHang> list = new List<KhachHang>();
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("SELECT MAKH,HOTEN,EMAIL,SODT,DIACHI,NGAYTAO FROM KHACHHANG ORDER BY MAKH DESC", con))
+            {
+                con.Open();
+                using (SqlDataReader r = cmd.ExecuteReader())
+                    while (r.Read()) list.Add(new KhachHang
+                    {
+                        MaKH = r.GetInt32(0), HoTen = r.GetString(1), Email = r.IsDBNull(2) ? null : r.GetString(2),
+                        SoDT = r.IsDBNull(3) ? null : r.GetString(3), DiaChi = r.IsDBNull(4) ? null : r.GetString(4),
+                        NgayTao = r.IsDBNull(5) ? (DateTime?)null : r.GetDateTime(5)
+                    });
+            }
+            return list;
+        }
+
+        // Voucher
+        private static Voucher DocVoucher(SqlDataReader r)
+        {
+            return new Voucher
+            {
+                MaVoucher = r.GetString(0), TenVoucher = r.IsDBNull(1) ? null : r.GetString(1),
+                LoaiGiamGia = r.IsDBNull(2) ? "TIENMAT" : r.GetString(2), GiaTri = r.GetDecimal(3),
+                DonHangToiThieu = r.IsDBNull(4) ? (decimal?)null : r.GetDecimal(4),
+                GiamToiDa = r.IsDBNull(5) ? (decimal?)null : r.GetDecimal(5),
+                NgayBatDau = r.IsDBNull(6) ? (DateTime?)null : r.GetDateTime(6),
+                NgayKetThuc = r.IsDBNull(7) ? (DateTime?)null : r.GetDateTime(7),
+                SoLuongDung = r.IsDBNull(8) ? 0 : r.GetInt32(8)
+            };
+        }
+        private const string CotVoucher = "MAVOUCHER,TEN_VOUCHER,LOAI_GIAMGIA,GIATRI,DONHANG_TOITHIEU,GIAM_TOIDA,NGAYBATDAU,NGAYKETTHUC,SOLUONG_DUNG";
+        public Voucher LayVoucher(string ma)
+        {
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("SELECT " + CotVoucher + " FROM VOUCHER WHERE MAVOUCHER=@ma", con))
+            {
+                cmd.Parameters.AddWithValue("@ma", ma);
+                con.Open();
+                using (SqlDataReader r = cmd.ExecuteReader()) if (r.Read()) return DocVoucher(r);
+            }
+            return null;
+        }
+        public List<Voucher> LayDanhSachVoucher()
+        {
+            List<Voucher> list = new List<Voucher>();
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("SELECT " + CotVoucher + " FROM VOUCHER ORDER BY MAVOUCHER", con))
+            {
+                con.Open();
+                using (SqlDataReader r = cmd.ExecuteReader()) while (r.Read()) list.Add(DocVoucher(r));
+            }
+            return list;
+        }
+        // Tính tiền giảm ở Model để Controller và View dùng chung một kết quả.
+        public decimal TinhGiamGia(string ma, decimal tong, out string loi)
+        {
+            loi = null;
+            Voucher v = LayVoucher(ma);
+            if (v == null) { loi = "Mã voucher không tồn tại."; return 0; }
+            if (v.SoLuongDung <= 0) { loi = "Voucher đã hết lượt dùng."; return 0; }
+            if (v.NgayBatDau.HasValue && DateTime.Now < v.NgayBatDau.Value) { loi = "Voucher chưa có hiệu lực."; return 0; }
+            if (v.NgayKetThuc.HasValue && DateTime.Now > v.NgayKetThuc.Value.AddDays(1)) { loi = "Voucher đã hết hạn."; return 0; }
+            if (tong < (v.DonHangToiThieu ?? 0)) { loi = "Đơn hàng chưa đạt mức tối thiểu."; return 0; }
+            decimal giam = v.LoaiGiamGia == "PHANTRAM" ? tong * v.GiaTri / 100 : v.GiaTri;
+            if (v.GiamToiDa.HasValue && giam > v.GiamToiDa.Value) giam = v.GiamToiDa.Value;
+            if (giam > tong) giam = tong;
+            return giam;
+        }
+        public bool LuuVoucher(Voucher v, bool them)
+        {
+            using (SqlConnection con = new SqlConnection(strCon))
+            {
+                con.Open();
+                string sql = them ? "INSERT INTO VOUCHER(" + CotVoucher + ") VALUES(@ma,@ten,@loai,@gtri,@toithieu,@toida,@bd,@kt,@sl)"
+                    : "UPDATE VOUCHER SET TEN_VOUCHER=@ten,LOAI_GIAMGIA=@loai,GIATRI=@gtri,DONHANG_TOITHIEU=@toithieu,GIAM_TOIDA=@toida,NGAYBATDAU=@bd,NGAYKETTHUC=@kt,SOLUONG_DUNG=@sl WHERE MAVOUCHER=@ma";
+                using (SqlCommand cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@ma", v.MaVoucher);
+                    cmd.Parameters.AddWithValue("@ten", (object)v.TenVoucher ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@loai", v.LoaiGiamGia);
+                    cmd.Parameters.AddWithValue("@gtri", v.GiaTri);
+                    cmd.Parameters.AddWithValue("@toithieu", (object)v.DonHangToiThieu ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@toida", (object)v.GiamToiDa ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@bd", (object)v.NgayBatDau ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@kt", (object)v.NgayKetThuc ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@sl", v.SoLuongDung);
+                    try { return cmd.ExecuteNonQuery() > 0; }
+                    catch (SqlException ex) { if (ex.Number == 2627) return false; throw; }
+                }
+            }
+        }
+        public bool XoaVoucher(string ma)
+        {
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("DELETE FROM VOUCHER WHERE MAVOUCHER=@ma", con))
+            {
+                cmd.Parameters.AddWithValue("@ma", ma);
+                con.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        // Thống kê cho trang doanh thu
+        public decimal[] ThongKeThang(int nam)
+        {
+            decimal[] data = new decimal[12];
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("SELECT MONTH(NGAYLAP),SUM(TONG_THANHTOAN) FROM HOADON WHERE YEAR(NGAYLAP)=@nam AND TRANGTHAI IN (N'Đang giao',N'Hoàn thành') GROUP BY MONTH(NGAYLAP)", con))
+            {
+                cmd.Parameters.AddWithValue("@nam", nam);
+                con.Open();
+                using (SqlDataReader r = cmd.ExecuteReader())
+                    while (r.Read()) data[r.GetInt32(0) - 1] = r.IsDBNull(1) ? 0 : r.GetDecimal(1);
+            }
+            return data;
+        }
+        public List<KeyValuePair<string, int>> ThongKeTopHoa()
+        {
+            List<KeyValuePair<string, int>> list = new List<KeyValuePair<string, int>>();
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("SELECT TOP 5 h.TENHOA,SUM(ct.SOLUONG) FROM CT_HOADON ct JOIN HOA h ON h.MAHOA=ct.MAHOA GROUP BY h.TENHOA ORDER BY SUM(ct.SOLUONG) DESC", con))
+            {
+                con.Open();
+                using (SqlDataReader r = cmd.ExecuteReader())
+                    while (r.Read()) list.Add(new KeyValuePair<string, int>(r.GetString(0), r.GetInt32(1)));
+            }
+            return list;
+        }
+        public Dictionary<string, int> TongQuan()
+        {
+            Dictionary<string, int> kq = new Dictionary<string, int>();
+            using (SqlConnection con = new SqlConnection(strCon))
+            {
+                con.Open();
+                var truyVan = new Dictionary<string, string>
+                {
+                    { "khachHang", "SELECT COUNT(*) FROM KHACHHANG" },
+                    { "donHang", "SELECT COUNT(*) FROM HOADON" },
+                    { "sanPham", "SELECT COUNT(*) FROM HOA WHERE TRANGTHAI=1" },
+                    { "choXuLy", "SELECT COUNT(*) FROM HOADON WHERE TRANGTHAI=N'Chờ xử lý'" }
+                };
+                foreach (var p in truyVan)
+                using (SqlCommand cmd = new SqlCommand(p.Value, con)) kq[p.Key] = (int)cmd.ExecuteScalar();
+            }
+            return kq;
         }
 
         private Hoa DocHoa(SqlDataReader dr)

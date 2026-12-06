@@ -37,3 +37,17 @@
     </div>
 </div>
 
+@{
+    var cungLoai = ViewBag.CungLoai as List<doAn_LTWeb.Models.Hoa>;
+}
+@if (cungLoai != null && cungLoai.Count > 0)
+{
+    <h4 class="mt-5 mb-3 text-danger">Hoa cùng loại</h4>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        @foreach (var item in cungLoai)
+        {
+            @Html.Partial("_HoaCard", item)
+        }
+    </div>
+}
+

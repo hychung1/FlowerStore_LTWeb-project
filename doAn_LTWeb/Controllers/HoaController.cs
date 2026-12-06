@@ -1,4 +1,7 @@
+using System;
+using System.IO;
 using System.Linq;
+using System.Web;
 using System.Web.Mvc;
 using doAn_LTWeb.Models;
 
@@ -17,6 +20,7 @@ namespace doAn_LTWeb.Controllers
         {
             Hoa hoa = dl.GetHoaById(id);
             if (hoa == null || !hoa.TrangThai) return HttpNotFound();
+            ViewBag.CungLoai = dl.GetDanhSachHoa(null, hoa.DanhMuc).Where(x => x.MaHoa != id).Take(4).ToList();
             return View(hoa);
         }
         public ActionResult Index()
@@ -44,7 +48,7 @@ namespace doAn_LTWeb.Controllers
             return View(hoa);
         }
         [HttpPost, ValidateAntiForgeryToken]
-        public ActionResult Save(Hoa h)
+        public ActionResult Save(Hoa h, HttpPostedFileBase anhFile)
         {
             if (!Admin) return new HttpStatusCodeResult(403);
             // Kiểm tra dữ liệu được gửi từ form qua Model Binding.
@@ -52,6 +56,18 @@ namespace doAn_LTWeb.Controllers
                 h.GiaBan < 0 || h.GiaGoc < 0 || h.SoLuongTon < 0 ||
                 !dl.GetLoaiHoa().Any(x => x.MaLoai == h.MaLoai))
                 ModelState.AddModelError("", "Thông tin hoa không hợp lệ.");
+            if (anhFile != null && anhFile.ContentLength > 0)
+            {
+                string ext = Path.GetExtension(anhFile.FileName).ToLowerInvariant();
+                if ((ext != ".jpg" && ext != ".jpeg" && ext != ".png") || anhFile.ContentLength > 2 * 1024 * 1024)
+                    ModelState.AddModelError("", "Ảnh phải là JPG/PNG và không quá 2MB.");
+                else
+                {
+                    string tenAnh = "hoa_" + DateTime.Now.Ticks + ext;
+                    anhFile.SaveAs(Server.MapPath("~/Images/hoa/" + tenAnh));
+                    h.HinhAnh = tenAnh;
+                }
+            }
             if (!ModelState.IsValid)
             {
                 Loai(h);

@@ -3,7 +3,7 @@
 <div class="card shadow-sm border-0 form-card">
     <div class="card-body p-4">
         <h2 class="mb-4 text-center text-danger">@ViewBag.Title</h2>
-        @using (Html.BeginForm("Save", "Hoa", FormMethod.Post))
+        @using (Html.BeginForm("Save", "Hoa", FormMethod.Post, new { enctype = "multipart/form-data" }))
         {
             @Html.AntiForgeryToken()
             @Html.ValidationSummary(false, "", new { @class = "text-danger" })
@@ -33,6 +33,8 @@
             <div class="mb-3">
                 <label for="HinhAnh" class="form-label">Tên file ảnh (trong Images/hoa)</label>
                 @Html.TextBoxFor(x => x.HinhAnh, new { @class = "form-control" })
+                <input type="file" name="anhFile" accept=".jpg,.jpeg,.png" class="form-control mt-2" aria-label="Tải ảnh lên" />
+                <small class="text-muted">Hoặc chọn ảnh JPG/PNG (tối đa 2MB) để tải lên Images/hoa.</small>
             </div>
             <div class="mb-3">
                 <label for="MaLoai" class="form-label">Loại hoa</label>

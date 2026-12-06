@@ -1,0 +1,62 @@
+@{
+    ViewBag.Title = "Thống kê doanh thu";
+    int nam = (int)ViewBag.Nam;
+}
+<h2 class="mb-3 text-danger"><i class="fas fa-chart-line"></i> Thống kê doanh thu</h2>
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <label for="nam" class="form-label mb-0">Năm</label>
+    <select id="nam" class="form-select w-auto">
+        @for (int y = DateTime.Now.Year; y >= DateTime.Now.Year - 4; y--)
+        {
+            <option value="@y" selected="@(y == nam ? "selected" : null)">@y</option>
+        }
+    </select>
+</div>
+
+<div class="row g-3 mb-4" id="tongQuan">
+    <div class="col-6 col-md-3"><div class="card text-center p-3"><small>Khách hàng</small><h3 id="soKhach">0</h3></div></div>
+    <div class="col-6 col-md-3"><div class="card text-center p-3"><small>Đơn hàng</small><h3 id="soDon">0</h3></div></div>
+    <div class="col-6 col-md-3"><div class="card text-center p-3"><small>Hoa đang bán</small><h3 id="soHoa">0</h3></div></div>
+    <div class="col-6 col-md-3"><div class="card text-center p-3"><small>Chờ xử lý</small><h3 id="soCho">0</h3></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8"><div class="card p-3"><h5>Doanh thu theo tháng</h5><canvas id="revenueChart"></canvas></div></div>
+    <div class="col-lg-4"><div class="card p-3"><h5>Top hoa bán chạy</h5><canvas id="topChart"></canvas></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        var revenueChart = null, topChart = null;
+        function doc(url) { return fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.json(); }); }
+        function ve(dataUrl) {
+            doc(dataUrl).then(function (d) {
+                if (revenueChart) revenueChart.destroy();
+                revenueChart = new Chart(document.getElementById('revenueChart'), {
+                    type: 'bar',
+                    data: { labels: d.labels, datasets: [{ label: 'Doanh thu (VNĐ)', data: d.data, backgroundColor: '#d63384' }] },
+                    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                });
+            });
+        }
+        doc('/QuanLy/TongQuan').then(function (d) {
+            document.getElementById('soKhach').textContent = d.khachHang;
+            document.getElementById('soDon').textContent = d.donHang;
+            document.getElementById('soHoa').textContent = d.sanPham;
+            document.getElementById('soCho').textContent = d.choXuLy;
+        });
+        doc('/QuanLy/TopHoa').then(function (d) {
+            if (topChart) topChart.destroy();
+            topChart = new Chart(document.getElementById('topChart'), {
+                type: 'bar',
+                data: { labels: d.labels, datasets: [{ label: 'Số lượng', data: d.data, backgroundColor: '#0d6efd' }] },
+                options: { indexAxis: 'y', responsive: true, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+            });
+        });
+        function capNhat() { ve('/QuanLy/DoanhThu?nam=' + document.getElementById('nam').value); }
+        document.getElementById('nam').addEventListener('change', capNhat);
+        capNhat();
+    })();
+</script>
