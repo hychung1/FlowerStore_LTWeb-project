@@ -1,0 +1,28 @@
+﻿@model List<doAn_LTWeb.Models.NhanVien>
+@{ ViewBag.Title = "Quản lý nhân viên"; }
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h2 class="text-danger">Quản lý nhân viên</h2>
+    <a class="btn btn-danger" href="@Url.Action("ThemNhanVien")">+ Thêm nhân viên</a>
+</div>
+@Html.Partial("_ThongBao")
+<p class="text-muted">Khóa tài khoản để ngừng quyền truy cập và giữ lại lịch sử xử lý đơn hàng.</p>
+<div class="card border-0 shadow-sm table-responsive">
+<table class="table table-hover align-middle mb-0">
+<thead class="table-light"><tr><th class="ps-3">Nhân viên</th><th>Quyền</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+<tbody>
+@foreach (var nv in Model) {
+    <tr><td class="ps-3"><strong>@nv.HoTen</strong><br /><small class="text-muted">@nv.Email</small></td>
+    <td>@nv.ChucVu</td>
+    <td><span class="badge @(nv.TrangThai ? "bg-success" : "bg-secondary")">@(nv.TrangThai ? "Đang hoạt động" : "Đã khóa")</span></td>
+    <td>
+    @if (!nv.ChucVu.Contains("Admin")) {
+        <form method="post" action="@Url.Action("TrangThaiNhanVien")" onsubmit="return confirm(this.dataset.question)" data-question="@(nv.TrangThai ? "Khóa" : "Mở lại") tài khoản @nv.Email?">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@nv.MaNV" />
+            <input type="hidden" name="hoatDong" value="@(nv.TrangThai ? "false" : "true")" />
+            <button class="btn btn-sm @(nv.TrangThai ? "btn-outline-danger" : "btn-outline-success")">@(nv.TrangThai ? "Khóa tài khoản" : "Mở lại")</button>
+        </form>
+    } else { <span class="text-muted">Quản trị viên</span> }
+    </td></tr>
+}
+</tbody></table></div>

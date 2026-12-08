@@ -13,6 +13,8 @@ namespace doAn_LTWeb
         protected void Application_Start()
         {
             AreaRegistration.RegisterAllAreas();
+            System.Web.Http.GlobalConfiguration.Configure(config =>
+                System.Web.Http.HttpConfigurationExtensions.MapHttpAttributeRoutes(config));
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);

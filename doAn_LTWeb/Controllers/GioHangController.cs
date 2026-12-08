@@ -56,6 +56,7 @@ namespace doAn_LTWeb.Controllers
             if (don == null) return HttpNotFound();
             Dictionary<int, string> tenHoa;
             List<CT_HoaDon> chiTiet = dl.LayChiTietHoaDon(id, out tenHoa);
+            ViewBag.ThanhToan = dl.LayThanhToan(id);
             ViewBag.Don = don;
             ViewBag.Names = tenHoa;
             return View(chiTiet);
@@ -193,7 +194,15 @@ namespace doAn_LTWeb.Controllers
             return RedirectToAction("Index");
         }
         [HttpPost, ValidateAntiForgeryToken]
-        public ActionResult DatHang(string diaChi, string soDT)
+        public ActionResult ThuTien(int id)
+        {
+            if(!TatCaDon) return new HttpStatusCodeResult(403);
+            if(!dl.XacNhanThuTien(id)) return new HttpStatusCodeResult(409);
+            return RedirectToAction("ChiTietDonHang",new {id=id});
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult DatHang(string diaChi, string soDT, string hinhThuc="COD")
         {
             if (!Quyen.MuaHang(Session)) return new HttpStatusCodeResult(403);
             if (!(Session["MaKH"] is int)) return RedirectToAction("DangNhap", "TaiKhoan");
@@ -210,15 +219,16 @@ namespace doAn_LTWeb.Controllers
             {
                 decimal tong = TongGioHang(gh);
                 giam = dl.TinhGiamGia(maVoucher, tong, out loi);
-                if (giam <= 0) { maVoucher = null; giam = 0; }
+                if (giam <= 0) { TempData["Error"] = loi; return RedirectToAction("Index"); }
             }
-            int id = dl.TaoDonHang(MaKhach, diaChi, soDT, gh, maVoucher, giam, out loi);
+            int id = dl.TaoDonHang(MaKhach, diaChi, soDT, gh, maVoucher, giam, out loi, hinhThuc);
             if (id > 0)
             {
                 Session["Cart"] = new GioHang();
                 Session.Remove("MaVoucher");
                 Session.Remove("GiamGia");
                 TempData["Success"] = "Đặt hàng thành công. Mã đơn: " + id;
+                return RedirectToAction("ChiTietDonHang", new { id=id });
             }
             else TempData["Error"] = loi;
             return RedirectToAction("Index");

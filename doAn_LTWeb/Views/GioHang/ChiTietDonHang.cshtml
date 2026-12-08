@@ -1,11 +1,31 @@
 ﻿@using System.Collections.Generic
 @model IEnumerable<doAn_LTWeb.Models.CT_HoaDon>
 @{ var don = (doAn_LTWeb.Models.HoaDon)ViewBag.Don; var names = (Dictionary<int,string>)ViewBag.Names; }
+@Html.Partial("_ThongBao")
 <h2>Chi tiết đơn hàng #@don.MaHD</h2>
 <p>Ngày: @don.NgayLap | Trạng thái: @don.TrangThai</p>
 <p>Địa chỉ: @don.DiaChiGiao | Điện thoại: @don.SDTGiao</p>
 <table class="table"><thead><tr><th>Hoa</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>
 @foreach(var item in Model) { <tr><td>@names[item.MaHoa]</td><td>@item.SoLuong</td><td>@item.DonGia.ToString("N0")</td><td>@((item.ThanhTien ?? item.DonGia * item.SoLuong).ToString("N0"))</td></tr> }
 </tbody></table>
-<h4>Tổng thanh toán: @don.TongThanhToan.ToString("N0") VNĐ</h4>
+@{
+    var pay=ViewBag.ThanhToan as doAn_LTWeb.Models.ThanhToan;
+    decimal tong=System.Linq.Enumerable.Sum(Model,x=>x.DonGia*x.SoLuong);
+}
+<section class="flower-pay">
+    <h5>Thanh toán</h5>
+    <div class="pay-row"><span>Tiền hoa</span><span>@tong.ToString("N0") VNĐ</span></div>
+    @if(tong>don.TongThanhToan){<div class="pay-row text-success"><span>Giảm giá</span><span>−@((tong-don.TongThanhToan).ToString("N0")) VNĐ</span></div>}
+    <div class="pay-row pay-total"><span>Tổng thanh toán</span><span>@don.TongThanhToan.ToString("N0") VNĐ</span></div>
+    @if(pay!=null){
+        <div class="pay-row"><span>@pay.HinhThuc</span><strong>@pay.TrangThai</strong></div>
+        if(pay.NgayThanhToan.HasValue){<p>Đã ghi nhận lúc @pay.NgayThanhToan.Value.ToString("HH:mm dd/MM/yyyy")</p>}
+        if(pay.TrangThai=="Chưa thanh toán" && (doAn_LTWeb.Controllers.Quyen.Co(Session,"Admin") || doAn_LTWeb.Controllers.Quyen.Co(Session,"Nhân viên bán hàng"))){
+            using(Html.BeginForm("ThuTien","GioHang",new{id=don.MaHD},FormMethod.Post,new {onsubmit="return confirm('Xác nhận đã nhận đủ tiền cho đơn này?');"})){
+                @Html.AntiForgeryToken()
+                <button class="btn btn-success mt-3">Xác nhận đã nhận tiền</button>
+            }
+        }
+    }
+</section>
 <a class="btn btn-outline-secondary mt-3" href="@Url.Action("DonHang")"><i class="fas fa-arrow-left"></i> Quay lại đơn hàng</a>

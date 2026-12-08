@@ -1,0 +1,6 @@
+<Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+<EntityContainerMapping StorageEntityContainer="ShopStore" CdmEntityContainer="ShopEntities">
+<EntitySetMapping Name="LoaiHoas"><EntityTypeMapping TypeName="Shop.LoaiHoa"><MappingFragment StoreEntitySet="LOAI_HOA">
+<ScalarProperty Name="MaLoai" ColumnName="MALOAI"/>
+<ScalarProperty Name="TenLoai" ColumnName="TENLOAI"/>
+</MappingFragment></EntityTypeMapping></EntitySetMapping></EntityContainerMapping></Mapping>

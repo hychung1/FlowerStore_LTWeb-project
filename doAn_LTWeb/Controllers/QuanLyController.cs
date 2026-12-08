@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Web.Mvc;
 using doAn_LTWeb.Models;
@@ -14,6 +14,58 @@ namespace doAn_LTWeb.Controllers
         {
             if (Session["HoTen"] == null) return RedirectToAction("DangNhap", "TaiKhoan");
             return Quyen.Co(Session, Quyen.Admin) ? null : new HttpStatusCodeResult(403);
+        }
+
+        private static readonly string[] QuyenNhanVien = { Quyen.BanHang, Quyen.Kho, Quyen.GiaoHang };
+
+        public ActionResult NhanVien()
+        {
+            return KiemTraQuyen() ?? View(dl.DanhSachNhanVien());
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult TrangThaiNhanVien(int id, bool? hoatDong)
+        {
+            var loi = KiemTraQuyen();
+            if (loi != null) return loi;
+            if (!hoatDong.HasValue || id == (int)Session["MaNV"] ||
+                !dl.DoiTrangThaiNhanVien(id, hoatDong.Value))
+                TempData["Error"] = "Không thể thay đổi tài khoản này hoặc trạng thái đã thay đổi.";
+            else
+            {
+                if (!hoatDong.Value) PhienNhanVien.ThuHoi(id);
+                TempData["Success"] = hoatDong.Value ? "Đã mở lại tài khoản." : "Đã khóa tài khoản nhân viên.";
+            }
+            return RedirectToAction("NhanVien");
+        }
+
+        public ActionResult ThemNhanVien()
+        {
+            return KiemTraQuyen() ?? View(QuyenNhanVien);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult ThemNhanVien(string hoTen, string email, string matKhau, int? vaiTro)
+        {
+            var loi = KiemTraQuyen();
+            if (loi != null) return loi;
+            email = (email ?? "").Trim().ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(hoTen) || hoTen.Length > 100 || email.Length > 100 ||
+                !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email) ||
+                string.IsNullOrWhiteSpace(matKhau) || matKhau.Length < 8 || matKhau.Length > 128 ||
+                !vaiTro.HasValue || vaiTro < 0 || vaiTro >= QuyenNhanVien.Length)
+                ModelState.AddModelError("", "Kiểm tra họ tên, email, mật khẩu và quyền được chọn.");
+            if (ModelState.IsValid)
+            {
+                string quyen = QuyenNhanVien[vaiTro.Value];
+                if (dl.ThemNhanVien(hoTen.Trim(), email, matKhau, quyen))
+                {
+                    TempData["Success"] = "Đã tạo tài khoản " + email + " với quyền " + quyen + ".";
+                    return RedirectToAction("ThemNhanVien");
+                }
+                ModelState.AddModelError("", "Email đã được sử dụng hoặc quyền chưa có trong hệ thống.");
+            }
+            return View(QuyenNhanVien);
         }
 
         public ActionResult LoaiHoa()

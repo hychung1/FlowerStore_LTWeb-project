@@ -131,3 +131,10 @@ footer {
     margin-top: 40px;
     padding: 20px 0;
 }
+
+.home-chip,.navbar-custom .nav-link.home-chip{display:inline-flex;align-items:center;gap:8px;background:#fff0f3;color:#992645!important;border:1px solid #f2bdcb;border-radius:24px;padding:7px 15px;text-decoration:none;font-weight:600}
+.home-chip:hover,.home-chip:focus-visible,.navbar-custom .nav-link.home-chip:hover{background:#992645;color:white!important}
+.breadcrumb{align-items:center}
+.flower-pay{max-width:650px;margin:18px auto;padding:22px;border:1px solid #efd5dc;border-radius:18px;background:#fffafb;color:#482733}
+.flower-pay .pay-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.flower-pay .pay-total{border-top:1px dashed #d7a8b5;padding-top:14px;color:#a31f49;font-weight:700;font-size:1.18rem}

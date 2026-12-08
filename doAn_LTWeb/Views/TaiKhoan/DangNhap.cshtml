@@ -4,9 +4,9 @@
 @if (ViewBag.Error != null) { <div class="alert alert-danger">@ViewBag.Error</div> }
 @using (Html.BeginForm("DangNhap", "TaiKhoan", FormMethod.Post)) {
     @Html.AntiForgeryToken()
-    <div class="mb-3"><label for="email" class="form-label">Email hoặc tên đăng nhập nhân viên</label><input id="email" name="email" required class="form-control" autocomplete="username" /></div>
+    <div class="mb-3"><label for="email" class="form-label">Email (Gmail)</label><input type="email" maxlength="100" id="email" name="email" required class="form-control" autocomplete="username" /></div>
     <div class="mb-3"><label for="matKhau" class="form-label">Mật khẩu</label><input id="matKhau" name="matKhau" type="password" required class="form-control" autocomplete="current-password" /></div>
-    <div class="form-check mb-3"><input class="form-check-input" id="admin" type="checkbox" name="admin" value="true"/><label class="form-check-label" for="admin">Đăng nhập nhân viên (Admin, bán hàng, kho, giao hàng)</label></div>
+
     <button class="btn btn-danger w-100" type="submit">Đăng nhập</button>
 }
 <div class="text-center mt-3"><a class="btn btn-outline-danger w-100" href="@Url.Action("DangKy","TaiKhoan")"><i class="fas fa-user-plus"></i> Đăng ký tài khoản</a></div>

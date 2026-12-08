@@ -77,9 +77,8 @@ namespace doAn_LTWeb.Models
         }
 
         public List<LoaiHoa> GetLoaiHoa() {
-            var list = new List<LoaiHoa>();
-            using(var c = new SqlConnection(strCon)) { c.Open(); using(var cmd = new SqlCommand("SELECT MALOAI,TENLOAI FROM LOAI_HOA",c)) using(var r=cmd.ExecuteReader()) while(r.Read()) list.Add(new LoaiHoa { MaLoai=r.GetInt32(0), TenLoai=r.GetString(1) }); }
-            return list;
+            using(var db = new ShopEntities())
+                return db.LoaiHoas.AsNoTracking().OrderBy(x => x.MaLoai).ToList();
         }
         public void LuuHoa(Hoa h) {
             using(var c=new SqlConnection(strCon)) { c.Open();
@@ -92,7 +91,7 @@ namespace doAn_LTWeb.Models
         public NhanVien KiemTraNhanVien(string email, string matKhau)
         {
             using (SqlConnection con = new SqlConnection(strCon))
-            using (SqlCommand cmd = new SqlCommand("SELECT MANV,HOTEN,MATKHAU FROM NHANVIEN WHERE (TENDN=@e OR EMAIL=@e) AND TRANGTHAI=1", con))
+            using (SqlCommand cmd = new SqlCommand("SELECT MANV,HOTEN,MATKHAU FROM NHANVIEN WHERE EMAIL=@e AND TRANGTHAI=1", con))
             {
                 cmd.Parameters.AddWithValue("@e", email);
                 con.Open();
@@ -160,13 +159,94 @@ namespace doAn_LTWeb.Models
             }
             return false;
         }
+        public List<NhanVien> DanhSachNhanVien()
+        {
+            var ds = new List<NhanVien>();
+            using (var con = new SqlConnection(strCon))
+            using (var cmd = new SqlCommand(@"SELECT n.MANV,n.HOTEN,n.EMAIL,n.TRANGTHAI,p.TENQUYEN
+                FROM NHANVIEN n LEFT JOIN CAPQUYEN c ON c.MANV=n.MANV
+                LEFT JOIN PHANQUYEN p ON p.MAQUYEN=c.MAQUYEN
+                ORDER BY n.MANV DESC", con))
+            {
+                con.Open();
+                using (var r = cmd.ExecuteReader())
+                while (r.Read())
+                {
+                    var nv = ds.LastOrDefault();
+                    if (nv == null || nv.MaNV != r.GetInt32(0))
+                    {
+                        nv = new NhanVien { MaNV=r.GetInt32(0), HoTen=r.GetString(1),
+                            Email=r[2].ToString(), TrangThai=true.Equals(r[3]), ChucVu="" };
+                        ds.Add(nv);
+                    }
+                    if (!r.IsDBNull(4)) nv.ChucVu += (nv.ChucVu.Length == 0 ? "" : ", ") + r.GetString(4);
+                }
+            }
+            return ds;
+        }
+
+        public bool DoiTrangThaiNhanVien(int id, bool hoatDong)
+        {
+            using (var con = new SqlConnection(strCon))
+            using (var cmd = new SqlCommand(@"UPDATE NHANVIEN SET TRANGTHAI=@tt
+                WHERE MANV=@id AND ISNULL(TRANGTHAI,0)<>@tt AND NOT EXISTS
+                (SELECT 1 FROM CAPQUYEN c JOIN PHANQUYEN p ON p.MAQUYEN=c.MAQUYEN
+                 WHERE c.MANV=@id AND p.TENQUYEN=N'Admin')", con))
+            {
+                cmd.Parameters.AddWithValue("@id", id);
+                cmd.Parameters.AddWithValue("@tt", hoatDong);
+                con.Open();
+                return cmd.ExecuteNonQuery() == 1;
+            }
+        }
+
+        public bool ThemNhanVien(string ten, string email, string matKhau, string quyen)
+        {
+            byte[] salt = new byte[16];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(salt);
+            string hash = "pbkdf2:" + Convert.ToBase64String(salt) + ":" + BamMatKhau(matKhau, salt);
+            using (var con = new SqlConnection(strCon))
+            {
+                con.Open();
+                using (var tx = con.BeginTransaction())
+                using (var cmd = new SqlCommand(@"
+                    IF EXISTS (SELECT 1 FROM KHACHHANG WITH (UPDLOCK,HOLDLOCK) WHERE EMAIL=@email)
+                        SELECT 0;
+                    ELSE BEGIN
+                        INSERT INTO NHANVIEN(HOTEN,EMAIL,TENDN,MATKHAU,CHUCVU,TRANGTHAI)
+                        VALUES(@ten,@email,@user,@hash,@quyen,1);
+                        DECLARE @id int = SCOPE_IDENTITY();
+                        INSERT INTO CAPQUYEN(MANV,MAQUYEN)
+                        SELECT @id,MAQUYEN FROM PHANQUYEN WHERE TENQUYEN=@quyen;
+                        SELECT @@ROWCOUNT;
+                    END", con, tx))
+                {
+                    cmd.Parameters.AddWithValue("@ten", ten);
+                    cmd.Parameters.AddWithValue("@email", email);
+                    cmd.Parameters.AddWithValue("@user", "nv_" + Guid.NewGuid().ToString("N"));
+                    cmd.Parameters.AddWithValue("@hash", hash);
+                    cmd.Parameters.AddWithValue("@quyen", quyen);
+                    try
+                    {
+                        if ((int)cmd.ExecuteScalar() != 1) return false;
+                        tx.Commit();
+                        return true;
+                    }
+                    catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+
         public bool ThemKhachHang(KhachHang kh)
         {
             byte[] salt = new byte[16];
             using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(salt);
             string hash = "pbkdf2:" + Convert.ToBase64String(salt) + ":" + BamMatKhau(kh.MatKhau, salt);
             using (SqlConnection con = new SqlConnection(strCon))
-            using (SqlCommand cmd = new SqlCommand("INSERT INTO KHACHHANG(HOTEN,EMAIL,SODT,MATKHAU) VALUES(@n,@e,@s,@p)", con))
+            using (SqlCommand cmd = new SqlCommand("INSERT INTO KHACHHANG(HOTEN,EMAIL,SODT,MATKHAU) SELECT @n,@e,@s,@p WHERE NOT EXISTS (SELECT 1 FROM NHANVIEN WITH (UPDLOCK,HOLDLOCK) WHERE EMAIL=@e)", con))
             {
                 cmd.Parameters.AddWithValue("@n", kh.HoTen);
                 cmd.Parameters.AddWithValue("@e", kh.Email);
@@ -258,9 +338,36 @@ namespace doAn_LTWeb.Models
             }
         }
         // Đặt hàng: lưu hóa đơn, chi tiết, trừ tồn trong cùng transaction.
-        public int TaoDonHang(int maKH, string diaChi, string soDT, GioHang gh, string maVoucher, decimal giamGia, out string loi)
+        public ThanhToan LayThanhToan(int id)
+        {
+            using(var c=new SqlConnection(strCon))
+            using(var cmd=new SqlCommand("SELECT HINHTHUC,TRANGTHAI,SOTIEN,NGAYTHANHTOAN FROM THANHTOAN WHERE MAHD=@id",c))
+            {
+                cmd.Parameters.AddWithValue("@id",id);
+                c.Open();
+                using(var r=cmd.ExecuteReader())
+                    if(r.Read()) return new ThanhToan {MaHD=id,HinhThuc=r[0].ToString(),TrangThai=r[1].ToString(),SoTien=r[2] as decimal?,NgayThanhToan=r[3] as DateTime?};
+                return null;
+            }
+        }
+
+        public bool XacNhanThuTien(int id)
+        {
+            using(var c=new SqlConnection(strCon))
+            using(var cmd=new SqlCommand(@"UPDATE THANHTOAN SET TRANGTHAI=N'Đã thanh toán',NGAYTHANHTOAN=GETDATE()
+                WHERE MAHD=@id AND TRANGTHAI=N'Chưa thanh toán'",c))
+            {
+                cmd.Parameters.AddWithValue("@id",id);
+                c.Open();
+                return cmd.ExecuteNonQuery()==1;
+            }
+        }
+
+        public int TaoDonHang(int maKH, string diaChi, string soDT, GioHang gh, string maVoucher, decimal giamGia, out string loi, string hinhThuc="COD")
         {
             loi = null;
+            if (gh.DanhSach.Count==0 || (hinhThuc!="COD" && hinhThuc!="Chuyển khoản"))
+            { loi="Kiểm tra giỏ hàng và phương thức thanh toán."; return 0; }
             using (SqlConnection con = new SqlConnection(strCon))
             {
                 con.Open();
@@ -302,6 +409,19 @@ namespace doAn_LTWeb.Models
                         }
                         if (!string.IsNullOrEmpty(maVoucher))
                         {
+                            Voucher v = null;
+                            using(var check=new SqlCommand("SELECT "+CotVoucher+" FROM VOUCHER WITH (UPDLOCK,HOLDLOCK) WHERE MAVOUCHER=@ma", con,t))
+                            {
+                                check.Parameters.AddWithValue("@ma",maVoucher);
+                                using(var r=check.ExecuteReader()) if(r.Read()) v=DocVoucher(r);
+                            }
+                            decimal actual=TinhGiamGiaChoVoucher(v,tong,out loi);
+                            if(actual<=0 || actual!=giamGia)
+                            {
+                                t.Rollback();
+                                loi=loi ?? "Mức giảm đã thay đổi. Vui lòng kiểm tra lại.";
+                                return 0;
+                            }
                             using (SqlCommand cmd = new SqlCommand("UPDATE VOUCHER SET SOLUONG_DUNG=SOLUONG_DUNG-1 WHERE MAVOUCHER=@ma AND SOLUONG_DUNG>0", con, t))
                             {
                                 cmd.Parameters.AddWithValue("@ma", maVoucher);
@@ -316,11 +436,13 @@ namespace doAn_LTWeb.Models
                             cmd.Parameters.AddWithValue("@id", id);
                             cmd.ExecuteNonQuery();
                         }
-                        using (SqlCommand cmd = new SqlCommand("INSERT INTO THANHTOAN(MAHD,HINHTHUC,SOTIEN,TRANGTHAI) VALUES(@id,N'Tiền mặt',@t,N'Chưa thanh toán')", con, t))
+                        using(var pay=new SqlCommand(@"INSERT INTO THANHTOAN(MAHD,HINHTHUC,SOTIEN,NGAYTHANHTOAN,TRANGTHAI)
+                            VALUES(@id,@ht,@so,CASE WHEN @so=0 THEN GETDATE() END,CASE WHEN @so=0 THEN N'Đã thanh toán' ELSE N'Chưa thanh toán' END)",con,t))
                         {
-                            cmd.Parameters.AddWithValue("@id", id);
-                            cmd.Parameters.AddWithValue("@t", thanhToan);
-                            cmd.ExecuteNonQuery();
+                            pay.Parameters.AddWithValue("@id",id);
+                            pay.Parameters.AddWithValue("@ht",hinhThuc);
+                            pay.Parameters.AddWithValue("@so",thanhToan);
+                            pay.ExecuteNonQuery();
                         }
                         t.Commit();
                         return id;
@@ -457,7 +579,11 @@ namespace doAn_LTWeb.Models
         public decimal TinhGiamGia(string ma, decimal tong, out string loi)
         {
             loi = null;
-            Voucher v = LayVoucher(ma);
+            return TinhGiamGiaChoVoucher(LayVoucher(ma), tong, out loi);
+        }
+        private decimal TinhGiamGiaChoVoucher(Voucher v, decimal tong, out string loi)
+        {
+            loi = null;
             if (v == null) { loi = "Mã voucher không tồn tại."; return 0; }
             if (v.SoLuongDung <= 0) { loi = "Voucher đã hết lượt dùng."; return 0; }
             if (v.NgayBatDau.HasValue && DateTime.Now < v.NgayBatDau.Value) { loi = "Voucher chưa có hiệu lực."; return 0; }

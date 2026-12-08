@@ -1,0 +1,7 @@
+<Schema Namespace="Shop.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+<EntityType Name="LOAI_HOA"><Key><PropertyRef Name="MALOAI"/></Key>
+<Property Name="MALOAI" Type="int" Nullable="false" StoreGeneratedPattern="Identity"/>
+<Property Name="TENLOAI" Type="nvarchar" Nullable="false" MaxLength="100"/>
+</EntityType>
+<EntityContainer Name="ShopStore"><EntitySet Name="LOAI_HOA" EntityType="Shop.Store.LOAI_HOA" Schema="dbo" Table="LOAI_HOA"/></EntityContainer>
+</Schema>

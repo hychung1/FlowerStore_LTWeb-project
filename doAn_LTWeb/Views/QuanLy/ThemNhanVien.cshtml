@@ -1,0 +1,22 @@
+﻿@model string[]
+@{ ViewBag.Title = "Thêm nhân viên"; }
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="card border-0 shadow-sm"><div class="card-body p-4">
+<h2 class="text-danger">Thêm nhân viên</h2>
+<p class="text-muted">Nhân viên đăng nhập bằng email và mật khẩu cửa hàng cấp.</p>
+@Html.Partial("_ThongBao")
+@Html.ValidationSummary(false, "", new { @class="text-danger" })
+@using (Html.BeginForm()) {
+    @Html.AntiForgeryToken()
+    <label for="hoTen" class="form-label">Họ và tên</label>
+    @Html.TextBox("hoTen", null, new { @class="form-control mb-3", required="required", maxlength=100 })
+    <label for="email" class="form-label">Email (Gmail)</label>
+    @Html.TextBox("email", null, new { type="email", @class="form-control mb-3", required="required", maxlength=100 })
+    <label for="matKhau" class="form-label">Mật khẩu cửa hàng</label>
+    <input class="form-control" type="password" id="matKhau" name="matKhau" autocomplete="new-password" minlength="8" maxlength="128" required />
+    <div class="form-text mb-3">Từ 8 đến 128 ký tự. Không dùng mật khẩu Gmail.</div>
+    <label for="vaiTro" class="form-label">Phân quyền</label>
+    @Html.DropDownList("vaiTro", Model.Select((q,i) => new SelectListItem { Text=q, Value=i.ToString() }), "Chọn quyền nhân viên", new { @class="form-select mb-4", required="required" })
+    <button class="btn btn-danger w-100" type="submit">Tạo tài khoản nhân viên</button>
+}
+</div></div></div></div>

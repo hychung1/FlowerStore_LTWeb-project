@@ -61,7 +61,7 @@ namespace doAn_LTWeb.Controllers
                 string ext = Path.GetExtension(anhFile.FileName).ToLowerInvariant();
                 if ((ext != ".jpg" && ext != ".jpeg" && ext != ".png") || anhFile.ContentLength > 2 * 1024 * 1024)
                     ModelState.AddModelError("", "Ảnh phải là JPG/PNG và không quá 2MB.");
-                else
+                else if (ModelState.IsValid)
                 {
                     string tenAnh = "hoa_" + DateTime.Now.Ticks + ext;
                     anhFile.SaveAs(Server.MapPath("~/Images/hoa/" + tenAnh));

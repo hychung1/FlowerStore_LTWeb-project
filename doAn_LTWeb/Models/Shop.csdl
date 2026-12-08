@@ -1,0 +1,7 @@
+<Schema Namespace="Shop" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+<EntityType Name="LoaiHoa"><Key><PropertyRef Name="MaLoai"/></Key>
+<Property Name="MaLoai" Type="Int32" Nullable="false"/>
+<Property Name="TenLoai" Type="String" Nullable="false" MaxLength="100" Unicode="true"/>
+</EntityType>
+<EntityContainer Name="ShopEntities"><EntitySet Name="LoaiHoas" EntityType="Shop.LoaiHoa"/></EntityContainer>
+</Schema>

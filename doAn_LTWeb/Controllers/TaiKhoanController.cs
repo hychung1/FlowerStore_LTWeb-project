@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -14,7 +14,7 @@ namespace doAn_LTWeb.Controllers
         public ActionResult DangNhap() { return View(); }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public ActionResult DangNhap(string email, string matKhau, bool admin = false)
+        public ActionResult DangNhap(string email, string matKhau)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(matKhau))
             {
@@ -25,35 +25,36 @@ namespace doAn_LTWeb.Controllers
             int id = 0;
             string hoTen = null;
             List<string> roles = new List<string>();
-            if (admin)
+            NhanVien nv = dl.KiemTraNhanVien(email.Trim(), matKhau);
+            bool laNhanVien = nv != null;
+            if (laNhanVien)
             {
-                NhanVien nv = dl.KiemTraNhanVien(email.Trim(), matKhau);
-                if (nv != null)
-                {
-                    id = nv.MaNV;
-                    hoTen = nv.HoTen;
-                    roles = dl.LayQuyenNhanVien(id);
-                }
+                id = nv.MaNV;
+                hoTen = nv.HoTen;
+                roles = dl.LayQuyenNhanVien(id);
             }
             else
             {
                 KhachHang kh = dl.KiemTraKhachHang(email.Trim(), matKhau);
                 if (kh != null) { id = kh.MaKH; hoTen = kh.HoTen; }
             }
-            if (id == 0 || (admin && !roles.Any(x => Quyen.VaiTro.Contains(x))))
+            if (id == 0 || (laNhanVien && !roles.Any(x => Quyen.VaiTro.Contains(x))))
             {
                 ViewBag.Error = "Thông tin đăng nhập không đúng hoặc tài khoản chưa được cấp quyền.";
                 return View();
             }
 
             // Lưu thông tin phiên đăng nhập, giữ giỏ hàng của khách.
+            var voucher = Session["MaVoucher"];
             var cart = Session["Cart"];
             Session.Clear();
-            if (cart != null && !admin) Session["Cart"] = cart;
-            Session[admin ? "MaNV" : "MaKH"] = id;
+            if (!laNhanVien && cart != null && voucher != null) Session["MaVoucher"] = voucher;
+            if (cart != null && !laNhanVien) Session["Cart"] = cart;
+            Session[laNhanVien ? "MaNV" : "MaKH"] = id;
             Session["HoTen"] = hoTen;
-            if (admin)
+            if (laNhanVien)
             {
+                Session["PhienNV"] = PhienNhanVien.Version(id);
                 Session["Quyen"] = roles.ToArray();
                 if (roles.Contains(Quyen.Admin)) Session["Admin"] = id;
                 if (roles.Contains(Quyen.Admin) || roles.Contains(Quyen.Kho))
