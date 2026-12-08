@@ -870,6 +870,13 @@ Web API Controller
 JSON / XML
 ```
 
+## 27. Git Workflow
+
+- Never run `git push` or interact with the remote unless the student explicitly asks for it.
+- Never create a commit unless the student explicitly says to commit.
+- Staging changes, checking status, diffs and logs is fine; stop there and wait for instructions.
+- Never rewrite history, force-push, or delete remote branches.
+
 ## Final Rule
 
 Help the student learn and implement the Web Programming course as it is taught.

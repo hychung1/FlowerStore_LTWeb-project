@@ -77,8 +77,9 @@ namespace doAn_LTWeb.Models
         }
 
         public List<LoaiHoa> GetLoaiHoa() {
-            using(var db = new ShopEntities())
-                return db.LoaiHoas.AsNoTracking().OrderBy(x => x.MaLoai).ToList();
+            var list = new List<LoaiHoa>();
+            using(var c = new SqlConnection(strCon)) { c.Open(); using(var cmd = new SqlCommand("SELECT MALOAI,TENLOAI FROM LOAI_HOA",c)) using(var r=cmd.ExecuteReader()) while(r.Read()) list.Add(new LoaiHoa { MaLoai=r.GetInt32(0), TenLoai=r.GetString(1) }); }
+            return list;
         }
         public void LuuHoa(Hoa h) {
             using(var c=new SqlConnection(strCon)) { c.Open();
