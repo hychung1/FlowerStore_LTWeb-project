@@ -281,13 +281,14 @@ namespace doAn_LTWeb.Models
         {
             return new HoaDon { MaHD = r.GetInt32(0), NgayLap = r.IsDBNull(1) ? (DateTime?)null : r.GetDateTime(1),
                 TongThanhToan = r.IsDBNull(2) ? 0 : r.GetDecimal(2), TrangThai = r[3].ToString(),
-                DiaChiGiao = r[4].ToString(), SDTGiao = r[5].ToString() };
+                DiaChiGiao = r[4].ToString(), SDTGiao = r[5].ToString(),
+                LyDoHuy = r.IsDBNull(6) ? null : r.GetString(6) };
         }
         public List<HoaDon> LayDonHang(int maKH, bool tatCa, bool giaoHang)
         {
             List<HoaDon> list = new List<HoaDon>();
             using (SqlConnection con = new SqlConnection(strCon))
-            using (SqlCommand cmd = new SqlCommand("SELECT MAHD,NGAYLAP,TONG_THANHTOAN,TRANGTHAI,DIACHI_GIAO,SDT_GIAO FROM HOADON WHERE " + DieuKienDon + " ORDER BY MAHD DESC", con))
+            using (SqlCommand cmd = new SqlCommand("SELECT MAHD,NGAYLAP,TONG_THANHTOAN,TRANGTHAI,DIACHI_GIAO,SDT_GIAO,LYDO_HUY FROM HOADON WHERE " + DieuKienDon + " ORDER BY MAHD DESC", con))
             {
                 ThamSoDon(cmd, maKH, tatCa, giaoHang);
                 con.Open();
@@ -298,7 +299,7 @@ namespace doAn_LTWeb.Models
         public HoaDon LayHoaDon(int id, int maKH, bool tatCa, bool giaoHang)
         {
             using (SqlConnection con = new SqlConnection(strCon))
-            using (SqlCommand cmd = new SqlCommand("SELECT MAHD,NGAYLAP,TONG_THANHTOAN,TRANGTHAI,DIACHI_GIAO,SDT_GIAO FROM HOADON WHERE MAHD=@id AND " + DieuKienDon, con))
+            using (SqlCommand cmd = new SqlCommand("SELECT MAHD,NGAYLAP,TONG_THANHTOAN,TRANGTHAI,DIACHI_GIAO,SDT_GIAO,LYDO_HUY FROM HOADON WHERE MAHD=@id AND " + DieuKienDon, con))
             {
                 cmd.Parameters.AddWithValue("@id", id);
                 ThamSoDon(cmd, maKH, tatCa, giaoHang);
@@ -338,6 +339,51 @@ namespace doAn_LTWeb.Models
                 return cmd.ExecuteNonQuery() > 0;
             }
         }
+        // Hủy đơn đang chờ xử lý, ghi lý do và hoàn lại tồn kho.
+        // shortcut: hóa đơn chưa lưu mã voucher nên không hoàn lượt dùng voucher, nâng cấp khi cần.
+        public bool HuyDonHang(int id, string lyDo, int? maNV)
+        {
+            using (SqlConnection con = new SqlConnection(strCon))
+            {
+                con.Open();
+                using (SqlTransaction t = con.BeginTransaction())
+                {
+                    try
+                    {
+                        using (SqlCommand cmd = new SqlCommand("UPDATE HOADON SET TRANGTHAI=N'Đã hủy', LYDO_HUY=@ly, MANV=@nv WHERE MAHD=@id AND TRANGTHAI=N'Chờ xử lý'", con, t))
+                        {
+                            cmd.Parameters.AddWithValue("@id", id);
+                            cmd.Parameters.AddWithValue("@ly", lyDo);
+                            cmd.Parameters.AddWithValue("@nv", (object)maNV ?? DBNull.Value);
+                            if (cmd.ExecuteNonQuery() != 1) { t.Rollback(); return false; }
+                        }
+                        using (SqlCommand cmd = new SqlCommand(@"UPDATE h SET h.SOLUONG_TON=h.SOLUONG_TON+ct.SOLUONG
+                            FROM HOA h JOIN CT_HOADON ct ON ct.MAHOA=h.MAHOA WHERE ct.MAHD=@id", con, t))
+                        {
+                            cmd.Parameters.AddWithValue("@id", id);
+                            cmd.ExecuteNonQuery();
+                        }
+                        t.Commit();
+                        return true;
+                    }
+                    catch (SqlException) { t.Rollback(); return false; }
+                }
+            }
+        }
+
+        public KhachHang LayKhachHangTheoDon(int maHD)
+        {
+            using (SqlConnection con = new SqlConnection(strCon))
+            using (SqlCommand cmd = new SqlCommand("SELECT k.MAKH,k.HOTEN,k.EMAIL FROM HOADON h JOIN KHACHHANG k ON k.MAKH=h.MAKH WHERE h.MAHD=@id", con))
+            {
+                cmd.Parameters.AddWithValue("@id", maHD);
+                con.Open();
+                using (SqlDataReader r = cmd.ExecuteReader())
+                    if (r.Read()) return new KhachHang { MaKH = r.GetInt32(0), HoTen = r.GetString(1), Email = r.IsDBNull(2) ? null : r.GetString(2) };
+            }
+            return null;
+        }
+
         // Đặt hàng: lưu hóa đơn, chi tiết, trừ tồn trong cùng transaction.
         public ThanhToan LayThanhToan(int id)
         {
@@ -356,7 +402,8 @@ namespace doAn_LTWeb.Models
         {
             using(var c=new SqlConnection(strCon))
             using(var cmd=new SqlCommand(@"UPDATE THANHTOAN SET TRANGTHAI=N'Đã thanh toán',NGAYTHANHTOAN=GETDATE()
-                WHERE MAHD=@id AND TRANGTHAI=N'Chưa thanh toán'",c))
+                WHERE MAHD=@id AND TRANGTHAI=N'Chưa thanh toán'
+                AND EXISTS (SELECT 1 FROM HOADON h WHERE h.MAHD=@id AND h.TRANGTHAI=N'Hoàn thành')",c))
             {
                 cmd.Parameters.AddWithValue("@id",id);
                 c.Open();

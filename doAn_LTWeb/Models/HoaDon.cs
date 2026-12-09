@@ -16,5 +16,6 @@ namespace doAn_LTWeb.Models
         public string TrangThai { get; set; }
         public string DiaChiGiao { get; set; }
         public string SDTGiao { get; set; }
+        public string LyDoHuy { get; set; }
     }
 }

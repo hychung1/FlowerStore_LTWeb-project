@@ -4,6 +4,7 @@
 @Html.Partial("_ThongBao")
 <h2>Chi tiết đơn hàng #@don.MaHD</h2>
 <p>Ngày: @don.NgayLap | Trạng thái: @don.TrangThai</p>
+@if (don.TrangThai == "Đã hủy") { <div class="alert alert-danger">Đơn hàng đã hủy.@(string.IsNullOrEmpty(don.LyDoHuy) ? "" : " Lý do: " + don.LyDoHuy)</div> }
 <p>Địa chỉ: @don.DiaChiGiao | Điện thoại: @don.SDTGiao</p>
 <table class="table"><thead><tr><th>Hoa</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>
 @foreach(var item in Model) { <tr><td>@names[item.MaHoa]</td><td>@item.SoLuong</td><td>@item.DonGia.ToString("N0")</td><td>@((item.ThanhTien ?? item.DonGia * item.SoLuong).ToString("N0"))</td></tr> }
@@ -20,8 +21,8 @@
     @if(pay!=null){
         <div class="pay-row"><span>@pay.HinhThuc</span><strong>@pay.TrangThai</strong></div>
         if(pay.NgayThanhToan.HasValue){<p>Đã ghi nhận lúc @pay.NgayThanhToan.Value.ToString("HH:mm dd/MM/yyyy")</p>}
-        if(pay.TrangThai=="Chưa thanh toán" && (doAn_LTWeb.Controllers.Quyen.Co(Session,"Admin") || doAn_LTWeb.Controllers.Quyen.Co(Session,"Nhân viên bán hàng"))){
-            using(Html.BeginForm("ThuTien","GioHang",new{id=don.MaHD},FormMethod.Post,new {onsubmit="return confirm('Xác nhận đã nhận đủ tiền cho đơn này?');"})){
+        if(pay.TrangThai=="Chưa thanh toán" && don.TrangThai=="Hoàn thành" && (doAn_LTWeb.Controllers.Quyen.Co(Session,"Admin") || doAn_LTWeb.Controllers.Quyen.Co(Session,"Nhân viên bán hàng") || doAn_LTWeb.Controllers.Quyen.Co(Session,"Nhân viên giao hàng"))){
+            using(Html.BeginForm("ThuTien","GioHang",new{id=don.MaHD},FormMethod.Post,new {onsubmit="return confirm('Xác nhận khách đã thanh toán đủ cho đơn này?');"})){
                 @Html.AntiForgeryToken()
                 <button class="btn btn-success mt-3">Xác nhận đã nhận tiền</button>
             }

@@ -42,6 +42,21 @@ namespace doAn_LTWeb.Controllers
             }
             return tong;
         }
+        // Tính tổng tiền hàng + giảm giá voucher cho giỏ hiện tại (dùng chung cho trang giỏ và AJAX).
+        private decimal TinhTongGioHang(GioHang gh, out decimal giam, out string maVoucher)
+        {
+            decimal tong = TongGioHang(gh);
+            giam = 0;
+            maVoucher = Session["MaVoucher"] as string;
+            if (!string.IsNullOrEmpty(maVoucher))
+            {
+                string loi;
+                giam = dl.TinhGiamGia(maVoucher, tong, out loi);
+                if (giam <= 0) { Session.Remove("MaVoucher"); Session.Remove("GiamGia"); maVoucher = null; }
+                else Session["GiamGia"] = giam;
+            }
+            return tong;
+        }
         private static string Csv(string s) { return "\"" + (s ?? "").Replace("\"", "\"\"") + "\""; }
 
         public ActionResult DonHang()
@@ -84,17 +99,9 @@ namespace doAn_LTWeb.Controllers
                 if (hoa != null) list.Add(hoa);
             }
             ViewBag.Cart = gh;
-            decimal tong = TongGioHang(gh);
-            decimal giam = 0;
-            string maVoucher = Session["MaVoucher"] as string;
-            if (!string.IsNullOrEmpty(maVoucher))
-            {
-                // Tính lại theo giỏ hiện tại để voucher không bị lệch khi thêm/bớt hàng.
-                string loi;
-                giam = dl.TinhGiamGia(maVoucher, tong, out loi);
-                if (giam <= 0) { Session.Remove("MaVoucher"); Session.Remove("GiamGia"); maVoucher = null; }
-                else Session["GiamGia"] = giam;
-            }
+            decimal giam;
+            string maVoucher;
+            decimal tong = TinhTongGioHang(gh, out giam, out maVoucher);
             ViewBag.MaVoucher = maVoucher;
             ViewBag.GiamGia = giam;
             ViewBag.TongTien = tong;
@@ -176,12 +183,35 @@ namespace doAn_LTWeb.Controllers
             if (!Quyen.MuaHang(Session)) return new HttpStatusCodeResult(403);
             GioHang gh = LayGioHang();
             Hoa hoa = dl.GetHoaById(id);
-            if (!ModelState.IsValid) TempData["Error"] = "Số lượng không hợp lệ";
+            bool hopLe = true;
+            string thongBao = null;
+            if (!ModelState.IsValid) { hopLe = false; thongBao = "Số lượng không hợp lệ"; }
             else if (soLuong == 0) gh.Xoa(id);
             else if (hoa != null && hoa.TrangThai && soLuong > 0 && soLuong <= hoa.SoLuongTon && gh.SoLuong(id) > 0)
                 gh.CapNhat(id, soLuong);
-            else TempData["Error"] = "Số lượng không hợp lệ";
+            else { hopLe = false; thongBao = "Số lượng không hợp lệ"; }
             Session["Cart"] = gh;
+
+            // AJAX: trả tổng tiền mới để trang giỏ tự cập nhật, không tải lại.
+            if (Request.IsAjaxRequest())
+            {
+                decimal giam;
+                string maVoucher;
+                decimal tong = TinhTongGioHang(gh, out giam, out maVoucher);
+                decimal donGia = hoa != null ? hoa.GiaBan : 0;
+                return Json(new
+                {
+                    success = hopLe,
+                    message = thongBao,
+                    soLuong = gh.SoLuong(id),
+                    subtotalText = (donGia * gh.SoLuong(id)).ToString("N0"),
+                    tongTienText = tong.ToString("N0"),
+                    giamGiaText = giam.ToString("N0"),
+                    thanhToanText = Math.Max(0, tong - giam).ToString("N0")
+                });
+            }
+
+            if (!hopLe) TempData["Error"] = thongBao;
             return RedirectToAction("Index");
         }
         [HttpPost, ValidateAntiForgeryToken]
@@ -196,9 +226,33 @@ namespace doAn_LTWeb.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult ThuTien(int id)
         {
-            if(!TatCaDon) return new HttpStatusCodeResult(403);
-            if(!dl.XacNhanThuTien(id)) return new HttpStatusCodeResult(409);
-            return RedirectToAction("ChiTietDonHang",new {id=id});
+            if (!(TatCaDon || GiaoHang)) return new HttpStatusCodeResult(403);
+            if (!dl.XacNhanThuTien(id)) return new HttpStatusCodeResult(409);
+            // Đơn đã giao xong mới xác nhận được thanh toán; gửi mail báo khách.
+            GuiMail.GuiXacNhanThanhToan(dl.LayKhachHangTheoDon(id), dl.LayHoaDon(id, MaKhach, true, false));
+            TempData["Success"] = "Đã xác nhận thanh toán.";
+            return RedirectToAction("ChiTietDonHang", new { id = id });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult HuyDonHang(int id, string lyDo)
+        {
+            if (!(Quyen.Co(Session, Quyen.Admin) || Quyen.Co(Session, Quyen.BanHang)))
+                return new HttpStatusCodeResult(403);
+            lyDo = (lyDo ?? "").Trim();
+            if (lyDo.Length == 0 || lyDo.Length > 200)
+            {
+                TempData["Error"] = "Nhập lý do hủy (tối đa 200 ký tự).";
+                return RedirectToAction("DonHang");
+            }
+            if (!dl.HuyDonHang(id, lyDo, Session["MaNV"] as int?))
+            {
+                TempData["Error"] = "Chỉ có thể hủy đơn đang chờ xử lý.";
+                return RedirectToAction("DonHang");
+            }
+            GuiMail.GuiHuyDon(dl.LayKhachHangTheoDon(id), dl.LayHoaDon(id, 0, true, false), lyDo);
+            TempData["Success"] = "Đã hủy đơn hàng và gửi email cho khách.";
+            return RedirectToAction("DonHang");
         }
 
         [HttpPost, ValidateAntiForgeryToken]
@@ -227,6 +281,7 @@ namespace doAn_LTWeb.Controllers
                 Session["Cart"] = new GioHang();
                 Session.Remove("MaVoucher");
                 Session.Remove("GiamGia");
+                GuiMail.GuiDatHang(dl.LayKhachHang(MaKhach), dl.LayHoaDon(id, MaKhach, true, false));
                 TempData["Success"] = "Đặt hàng thành công. Mã đơn: " + id;
                 return RedirectToAction("ChiTietDonHang", new { id=id });
             }

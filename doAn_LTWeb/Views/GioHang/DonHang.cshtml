@@ -22,13 +22,27 @@
                 <td>
                     <div class="d-flex gap-2 flex-wrap">
                         <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("ChiTietDonHang",new{id=h.MaHD})"><i class="fas fa-eye"></i> Chi tiết</a>
-                        @if ((h.TrangThai=="Chờ xử lý" && (admin||sales)) || (h.TrangThai=="Đang giao" && (admin||ship))) {
+                        @if (h.TrangThai=="Chờ xử lý" && (admin||sales)) {
             using(Html.BeginForm("CapNhatTrangThai","GioHang", FormMethod.Post, new { @class="m-0" })) {
-                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@h.MaHD" /><input type="hidden" name="trangThai" value="@(h.TrangThai=="Chờ xử lý"?"Đang giao":"Hoàn thành")" />
-                        <button class="btn btn-sm btn-success" type="submit">@(h.TrangThai=="Chờ xử lý"?"Tiếp nhận / giao":"Xác nhận hoàn thành")</button>
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@h.MaHD" /><input type="hidden" name="trangThai" value="Đang giao" />
+                        <button class="btn btn-sm btn-success" type="submit">Chuyển giao hàng</button>
+            }
+        }
+                        @if (h.TrangThai=="Đang giao" && (admin||ship)) {
+            using(Html.BeginForm("CapNhatTrangThai","GioHang", FormMethod.Post, new { @class="m-0", onsubmit="return confirm('Xác nhận đã giao hoa cho khách?')" })) {
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@h.MaHD" /><input type="hidden" name="trangThai" value="Hoàn thành" />
+                        <button class="btn btn-sm btn-success" type="submit">Xác nhận đã giao</button>
             }
         }
                     </div>
+                    @if (h.TrangThai=="Chờ xử lý" && (admin||sales)) {
+            using(Html.BeginForm("HuyDonHang","GioHang", FormMethod.Post, new { @class="d-flex gap-1 mt-1", onsubmit="return confirm('Hủy đơn hàng này?')" })) {
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@h.MaHD" />
+                        <input class="form-control form-control-sm" name="lyDo" maxlength="200" required placeholder="Lý do hủy đơn..." />
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Hủy đơn</button>
+            }
+        }
+                    @if (h.TrangThai=="Đã hủy" && !string.IsNullOrEmpty(h.LyDoHuy)) { <small class="text-danger">Lý do hủy: @h.LyDoHuy</small> }
                 </td>
             </tr>
 }

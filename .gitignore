@@ -20,3 +20,6 @@ obj/
 
 # Per-machine database connection string
 doAn_LTWeb/connectionStrings.config
+
+# Gmail app password used by Models/GuiMail.cs (local only)
+doAn_LTWeb/App_Data/mail.password

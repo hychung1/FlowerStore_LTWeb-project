@@ -35,15 +35,15 @@ else
                         </td>
                         <td>@h.GiaBan.ToString("N0") VNĐ</td>
                         <td>
-                            @using (Html.BeginForm("CapNhatGioHang", "GioHang", FormMethod.Post, new { @class = "d-flex gap-2 m-0" }))
+                            @using (Html.BeginForm("CapNhatGioHang", "GioHang", FormMethod.Post, new { @class = "d-flex gap-2 m-0 js-cart-update" }))
                             {
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@h.MaHoa" />
                                 <input type="number" name="soLuong" min="0" value="@cart.SoLuong(h.MaHoa)" class="form-control form-control-sm cart-qty" aria-label="Số lượng" />
-                                <button class="btn btn-sm btn-outline-primary" type="submit">Cập nhật</button>
+                                <noscript><button class="btn btn-sm btn-outline-primary" type="submit">Cập nhật</button></noscript>
                             }
                         </td>
-                        <td class="text-end">@((h.GiaBan * cart.SoLuong(h.MaHoa)).ToString("N0")) VNĐ</td>
+                        <td class="text-end js-subtotal">@((h.GiaBan * cart.SoLuong(h.MaHoa)).ToString("N0")) VNĐ</td>
                         <td class="text-end">
                             @using (Html.BeginForm("XoaGioHang", "GioHang", FormMethod.Post, new { @class = "m-0" }))
                             {
@@ -59,9 +59,9 @@ else
     </div>
     <div class="d-flex justify-content-end mb-4">
         <div class="text-end">
-            <div>Tổng tiền hàng: <strong>@(((decimal)ViewBag.TongTien).ToString("N0")) VNĐ</strong></div>
-            <div class="text-success">Giảm voucher: <strong>-@(((decimal)ViewBag.GiamGia).ToString("N0")) VNĐ</strong></div>
-            <h4 class="text-danger">Thanh toán: @(((decimal)ViewBag.ThanhToan).ToString("N0")) VNĐ</h4>
+            <div>Tổng tiền hàng: <strong id="js-tong-tien">@(((decimal)ViewBag.TongTien).ToString("N0")) VNĐ</strong></div>
+            <div class="text-success">Giảm voucher: <strong id="js-giam-gia">-@(((decimal)ViewBag.GiamGia).ToString("N0")) VNĐ</strong></div>
+            <h4 class="text-danger">Thanh toán: <span id="js-thanh-toan">@(((decimal)ViewBag.ThanhToan).ToString("N0")) VNĐ</span></h4>
         </div>
     </div>
     <div class="flower-pay">

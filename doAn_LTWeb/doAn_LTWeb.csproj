@@ -135,6 +135,7 @@
     <Compile Include="Models\CapQuyen.cs" />
     <Compile Include="Models\CT_HoaDon.cs" />
     <Compile Include="Models\DuLieu.cs" />
+    <Compile Include="Models\GuiMail.cs" />
     <Compile Include="Models\Hoa.cs" />
     <Compile Include="Models\HoaDon.cs" />
     <Compile Include="Models\KhachHang.cs" />

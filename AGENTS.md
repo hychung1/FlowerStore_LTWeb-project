@@ -772,6 +772,7 @@ Do not claim that code was tested if it was not actually tested.
 Even though this is a learning project:
 
 - Do not expose real passwords, API keys, or secrets.
+- Never read, open, print, log, cat, grep, or otherwise inspect local secret files such as `doAn_LTWeb/App_Data/mail.password` or any file holding real credentials. Do not paste their contents into chat, diffs, or commits. Treat them as off-limits; the user fills them in directly.
 - Do not encourage storing real credentials in source code.
 - Do not copy example credentials from the course into production systems.
 - Use parameterized queries when writing new raw SQL where practical.
