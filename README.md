@@ -1,8 +1,7 @@
 ﻿# HOA YÊU THƯƠNG — Flower Store (ASP.NET MVC 5)
 
 A university Web Programming project: an online flower store built with **ASP.NET MVC 5**,
-Razor views and **ADO.NET** over **SQL Server**, following the course material's style
-(no EF Core, no SPA framework).
+Razor views and **ADO.NET** over **SQL Server**.
 
 ## Tech stack
 - .NET Framework 4.6.1, ASP.NET MVC 5 / Web API 2, Razor `.cshtml`
