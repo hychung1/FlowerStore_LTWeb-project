@@ -644,6 +644,8 @@ Avoid introducing unnecessarily advanced concepts such as:
 
 The goal is course-compatible code, not production-level overengineering.
 
+Write the `README` and other project documentation in English.
+
 ---
 
 ## 19. Student Learning Mode
